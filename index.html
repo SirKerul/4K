@@ -1,0 +1,2787 @@
+<!DOCTYPE html>
+<html lang="ms" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <title>4K Dashboard • Mobile App</title>
+
+  <!-- Google Fonts: Outfit & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Outfit"', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#09090d',
+            crimson: {
+              400: '#fb7185',
+              500: '#f43f5e',
+              600: '#e11d48',
+              700: '#be123c',
+            },
+            gold: {
+              300: '#fcd34d',
+              400: '#fbbf24',
+              500: '#f59e0b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ============================================================
+       ENVIRONMENT & MOBILE PORTRAIT SHELL STYLING
+    ============================================================ */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #050508;
+      color: #f4f4f5;
+      overflow-x: hidden;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Ambient animated background orbs */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+      background-color: #050508;
+      background-image:
+        radial-gradient(circle at 20% 10%, rgba(225, 29, 72, 0.20), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(245, 158, 11, 0.16), transparent 45%),
+        linear-gradient(180deg, rgba(5, 5, 8, 0.82) 0%, rgba(5, 5, 8, 0.92) 100%),
+        url('4KBG1.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(75px);
+      opacity: 0.45;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 280px;
+      height: 280px;
+      background: rgba(225, 29, 72, 0.30);
+      top: -60px;
+      left: -60px;
+    }
+
+    .orb-2 {
+      width: 240px;
+      height: 240px;
+      background: rgba(245, 158, 11, 0.24);
+      bottom: -40px;
+      right: -50px;
+      animation-delay: -5s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0px, 0px) scale(1); }
+      100% { transform: translate(24px, 32px) scale(1.12); }
+    }
+
+    /* Strict Portrait Mobile Container */
+    .mobile-frame {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: #09090e;
+      background-image:
+        linear-gradient(180deg, rgba(9, 9, 14, 0.72) 0%, rgba(9, 9, 14, 0.86) 55%, rgba(7, 7, 11, 0.94) 100%),
+        url('4KBG1.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 520px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 16px 0;
+      }
+      .mobile-frame {
+        min-height: 820px;
+        height: 92vh;
+        max-height: 880px;
+        border-radius: 38px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 30px 90px -15px rgba(0, 0, 0, 0.85),
+                    0 0 0 8px rgba(255, 255, 255, 0.03);
+      }
+    }
+
+    /* Glass cards & interactive glow */
+    .glass-card {
+      background: rgba(24, 24, 34, 0.76);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.55);
+    }
+
+    .glass-card-highlight {
+      background: linear-gradient(145deg, rgba(38, 19, 28, 0.88), rgba(18, 18, 26, 0.90));
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(244, 63, 94, 0.28);
+      box-shadow: 0 12px 32px -10px rgba(225, 29, 72, 0.25);
+    }
+
+    /* Custom subtle scrollbars */
+    .custom-scroll::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+    }
+
+    /* View Transitions & Staggered Micro-animations */
+    .view-section {
+      display: none;
+      opacity: 0;
+    }
+    .view-section.active {
+      display: block;
+      animation: viewEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes viewEnter {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .stagger-item {
+      animation: staggerSlide 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes staggerSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Animated SVG Progress Ring */
+    .ring-circle-progress {
+      transition: stroke-dashoffset 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+      stroke-linecap: round;
+    }
+
+    .ring-card {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .ring-card:hover {
+      transform: translateY(-2px);
+    }
+    .ring-card:active {
+      transform: scale(0.94);
+    }
+
+    /* Pulse indicator for live rings */
+    @keyframes ringPulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 5px currentColor); }
+      50% { filter: drop-shadow(0 0 13px currentColor); }
+    }
+    .ring-glow {
+      animation: ringPulseGlow 2.8s ease-in-out infinite;
+    }
+
+    /* Bottom Sheet Slide-up Animation */
+    .sheet-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sheet-panel {
+      transform: translateY(100%);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sheet-backdrop.open .sheet-panel {
+      transform: translateY(0);
+    }
+
+    /* Nav button active indicator */
+    .nav-btn {
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-btn.active {
+      color: #ffffff;
+    }
+    .nav-btn.active .nav-icon-wrap {
+      background: linear-gradient(135deg, #e11d48, #f59e0b);
+      color: #ffffff;
+      transform: translateY(-4px) scale(1.06);
+      box-shadow: 0 8px 18px -4px rgba(225, 29, 72, 0.6);
+    }
+
+    /* Input dark date/time icon inversion */
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      filter: invert(1) opacity(0.75);
+      cursor: pointer;
+    }
+
+    /* Confetti burst particles */
+    .confetti-piece {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 9999;
+      animation: confettiFall 1.3s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.4); opacity: 0; }
+    }
+
+    /* Sticky first column for Matrix Table */
+    .matrix-sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 5;
+      background: #13131c;
+      box-shadow: 4px 0 12px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Background Atmosphere -->
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <!-- Strict Mobile App Portrait Container -->
+  <div class="mobile-frame" id="app-root">
+
+    <!-- ============================================================
+         GLOBAL TOAST NOTIFICATIONS
+    ============================================================ -->
+    <div id="toast-container" class="absolute top-4 left-4 right-4 z-[80] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ============================================================
+         1. LOGIN SCREEN (PILIH NAMA TANPA PASSWORD)
+    ============================================================ -->
+    <section id="login-screen" class="relative z-20 flex-1 flex flex-col justify-between p-6 overflow-y-auto custom-scroll">
+      <!-- Top Brand Header -->
+      <div class="pt-5 text-center stagger-item">
+        <div class="relative inline-flex items-center justify-center w-24 h-24 rounded-3xl bg-gradient-to-br from-crimson-600 via-rose-600 to-gold-500 p-[2px] shadow-2xl shadow-crimson-600/30 mb-4">
+          <div class="w-full h-full rounded-[22px] bg-[#0c0c13]/90 flex flex-col items-center justify-center relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-tr from-crimson-600/20 to-gold-400/10"></div>
+            <img src="4K.png" alt="Logo 4K"
+                 class="w-full h-full object-contain p-2 relative z-10 drop-shadow-[0_4px_12px_rgba(244,63,94,0.35)]"
+                 onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+            <div class="hidden flex-col items-center justify-center relative z-10">
+              <span class="font-display font-black text-4xl tracking-tight bg-gradient-to-r from-white via-rose-200 to-gold-300 bg-clip-text text-transparent">4K</span>
+              <span class="text-[9px] font-bold tracking-[0.25em] text-crimson-400 uppercase -mt-1">SYNDICATE</span>
+            </div>
+          </div>
+        </div>
+        <h1 class="font-display text-2xl font-extrabold text-white tracking-tight">Dashboard Sistem 4K</h1>
+        <p class="text-xs text-zinc-300 mt-1">Pilih nama ahli anda untuk log masuk pantas tanpa kata laluan</p>
+
+        <!-- Live Sync Status Pill -->
+        <div class="mt-3.5 flex flex-col items-center gap-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/40 backdrop-blur-md border border-white/10 text-[11px] font-medium">
+            <span id="login-fb-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="login-fb-text" class="text-zinc-200">Menyambung ke pelayan...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Member Selection Card -->
+      <div class="my-5 glass-card rounded-3xl p-5 flex flex-col gap-3.5 stagger-item" style="animation-delay: 80ms;">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold uppercase tracking-wider text-zinc-400">Senarai Ahli Berdaftar</label>
+          <span id="login-staff-count" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-crimson-500/15 text-crimson-400">0 Ahli</span>
+        </div>
+
+        <!-- Quick Search Input -->
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+          <input id="login-search" type="text" placeholder="Cari nama anda..."
+                 class="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-black/40 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-crimson-500 transition" />
+        </div>
+
+        <!-- Interactive Scrollable Name List -->
+        <div id="login-name-list" class="max-h-56 overflow-y-auto custom-scroll flex flex-col gap-2 pr-1">
+          <div class="py-8 text-center text-zinc-500 text-xs">
+            <i class="fa-solid fa-circle-notch fa-spin text-lg text-crimson-500 mb-2"></i>
+            <p>Memuatkan senarai ahli...</p>
+          </div>
+        </div>
+
+        <!-- Login CTA Button -->
+        <button id="btn-login-submit" disabled
+                class="w-full py-3.5 rounded-2xl font-display font-bold text-sm tracking-wide text-white bg-gradient-to-r from-crimson-600 to-amber-500 shadow-lg shadow-crimson-600/30 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition flex items-center justify-center gap-2">
+          <span>Log Masuk Sekarang</span>
+          <i class="fa-solid fa-arrow-right-to-bracket"></i>
+        </button>
+      </div>
+
+      <!-- Footer -->
+      <div class="pb-2 text-center stagger-item" style="animation-delay: 140ms;">
+        <p class="text-[11px] text-zinc-400 mt-0.5">
+          4K Command Center • Versi Mobile Potrait
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         2. MAIN AUTHENTICATED APP SHELL
+    ============================================================ -->
+    <div id="main-app" class="hidden flex-1 flex flex-col h-full overflow-hidden">
+
+      <!-- Sticky Top App Header -->
+      <header class="shrink-0 px-4 pt-4 pb-3 bg-[#0d0d14]/85 backdrop-blur-xl border-b border-white/10 flex items-center justify-between z-30">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-crimson-600 to-gold-500 p-[1.5px] shrink-0 shadow-md shadow-crimson-600/25">
+            <div class="w-full h-full rounded-[14px] bg-[#0e0e16] flex items-center justify-center overflow-hidden">
+              <img src="4K.png" alt="Logo 4K"
+                   class="w-full h-full object-contain p-1"
+                   onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+              <span class="hidden font-display font-black text-base bg-gradient-to-r from-white to-rose-200 bg-clip-text text-transparent">4K</span>
+            </div>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h2 id="header-user-name" class="font-display font-bold text-sm text-white truncate">Nama Ahli</h2>
+              <span id="header-fb-dot" title="Status Segerak Data" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            </div>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span id="header-user-role" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-white/10 text-zinc-300">AHLI</span>
+              <span id="header-today-label" class="text-[10px] text-zinc-400 truncate"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-logout" title="Log Keluar"
+                  class="w-10 h-10 rounded-2xl bg-white/5 hover:bg-crimson-500/20 border border-white/10 text-zinc-300 hover:text-crimson-400 flex items-center justify-center active:scale-90 transition shrink-0">
+            <i class="fa-solid fa-right-from-bracket text-sm"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Viewport -->
+      <main id="view-container" class="flex-1 overflow-y-auto custom-scroll px-4 pt-4 pb-28">
+
+        <!-- ========================================================
+             TAB 1: LOG DUTY
+        ======================================================== -->
+        <section id="view-duty" class="view-section active space-y-4">
+          <!-- Hero Greeting & Quick Status Banner -->
+          <div class="glass-card-highlight rounded-3xl p-4 relative overflow-hidden">
+            <div class="flex items-center justify-between relative z-10">
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-crimson-300">Modul Operasi</p>
+                <h3 class="font-display text-xl font-extrabold text-white mt-0.5">Log Duty Harian</h3>
+                <p class="text-xs text-zinc-400 mt-0.5">Rekod waktu masuk & keluar bertugas anda.</p>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-crimson-500/20 border border-crimson-400/30 flex items-center justify-center text-crimson-400 text-xl">
+                <i class="fa-solid fa-shield-halved"></i>
+              </div>
+            </div>
+
+            <!-- Active Duty Shortcut Banner -->
+            <div id="active-duty-banner" class="hidden mt-3 pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
+                <div class="text-xs truncate">
+                  <span class="text-emerald-300 font-semibold">Sedang Duty</span>
+                  <span id="active-duty-time" class="text-zinc-300 ml-1">sejak 00:00</span>
+                </div>
+              </div>
+              <button id="btn-quick-clockout" type="button"
+                      class="px-3 py-1.5 rounded-xl bg-emerald-500 text-zinc-950 font-bold text-xs shadow-lg shadow-emerald-500/25 active:scale-95 transition shrink-0">
+                <i class="fa-solid fa-clock mr-1"></i>Keluar Sekarang
+              </button>
+            </div>
+          </div>
+
+          <!-- Log Duty Form -->
+          <form id="form-duty" class="glass-card rounded-3xl p-4 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h4 class="font-display font-bold text-sm text-white flex items-center gap-2">
+                <i class="fa-solid fa-pen-to-square text-crimson-400"></i>
+                Isi Rekod Duty
+              </h4>
+              <button type="button" id="btn-fill-now-duty" class="text-[11px] font-semibold text-gold-400 hover:underline active:scale-95 transition">
+                <i class="fa-regular fa-clock mr-1"></i>Masa Semasa
+              </button>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Tarikh Duty</label>
+              <input id="duty-date" type="date" required
+                     class="w-full px-3.5 py-2.5 rounded-2xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-crimson-500 transition" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-emerald-400 mb-1">
+                  <i class="fa-solid fa-arrow-right-to-bracket mr-1"></i>Masa Masuk
+                </label>
+                <input id="duty-time-in" type="time" required
+                       class="w-full px-3.5 py-2.5 rounded-2xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-emerald-500 transition" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-rose-400 mb-1">
+                  <i class="fa-solid fa-arrow-right-from-bracket mr-1"></i>Masa Keluar
+                </label>
+                <input id="duty-time-out" type="time"
+                       class="w-full px-3.5 py-2.5 rounded-2xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-rose-500 transition" />
+                <p class="text-[10px] text-zinc-500 mt-1">Biarkan kosong jika baru masuk</p>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Catatan (Pilihan)</label>
+              <input id="duty-note" type="text" placeholder="Contoh: Jaga zon utama / Rondaan malam"
+                     class="w-full px-3.5 py-2.5 rounded-2xl bg-black/40 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-crimson-500 transition" />
+            </div>
+
+            <button type="submit"
+                    class="w-full py-3.5 rounded-2xl font-display font-bold text-sm text-white bg-gradient-to-r from-crimson-600 to-rose-500 shadow-lg shadow-crimson-600/30 active:scale-95 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-check-circle"></i>
+              <span>Simpan Log Duty</span>
+            </button>
+          </form>
+
+          <!-- Duty History Feed -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between px-1">
+              <h4 class="font-display font-bold text-sm text-zinc-200">Rekod Duty Terkini</h4>
+              <div class="flex bg-white/5 p-0.5 rounded-xl border border-white/10 text-[11px]">
+                <button type="button" data-duty-filter="all" class="duty-filter-btn px-2.5 py-1 rounded-lg bg-crimson-600 text-white font-semibold transition">Semua</button>
+                <button type="button" data-duty-filter="mine" class="duty-filter-btn px-2.5 py-1 rounded-lg text-zinc-400 font-semibold transition">Saya</button>
+              </div>
+            </div>
+            <div id="duty-list" class="space-y-2.5"></div>
+          </div>
+        </section>
+
+        <!-- ========================================================
+             TAB 2: LOG CUTI
+        ======================================================== -->
+        <section id="view-cuti" class="view-section space-y-4">
+          <div class="glass-card rounded-3xl p-4 border-amber-500/25 bg-gradient-to-br from-amber-500/15 via-zinc-900/80 to-zinc-900/90">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">Pengurusan Rehat</p>
+                <h3 class="font-display text-xl font-extrabold text-white mt-0.5">Log Cuti Ahli</h3>
+                <p class="text-xs text-zinc-400 mt-0.5">Tetapkan tarikh cuti & tarikh masuk negara.</p>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-400 text-xl">
+                <i class="fa-solid fa-plane-departure"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Log Cuti Form -->
+          <form id="form-cuti" class="glass-card rounded-3xl p-4 space-y-3.5">
+            <h4 class="font-display font-bold text-sm text-white flex items-center gap-2">
+              <i class="fa-solid fa-calendar-plus text-amber-400"></i>
+              Mohon / Rekod Cuti
+            </h4>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-amber-300 mb-1">Tarikh Cuti</label>
+                <input id="cuti-start" type="date" required
+                       class="w-full px-3 py-2.5 rounded-2xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-amber-400 transition" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-sky-300 mb-1">Tarikh Masuk Negara</label>
+                <input id="cuti-return" type="date" required
+                       class="w-full px-3 py-2.5 rounded-2xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-sky-400 transition" />
+              </div>
+            </div>
+
+            <!-- Auto Duration Preview -->
+            <div id="cuti-duration-preview" class="hidden px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-300 flex items-center justify-between">
+              <span><i class="fa-solid fa-hourglass-half mr-1.5"></i>Tempoh Cuti</span>
+              <span id="cuti-duration-days" class="font-bold">1 Hari</span>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Sebab Cuti (Pilihan)</label>
+              <input id="cuti-reason" type="text" placeholder="Contoh: Urusan keluarga / Balik kampung"
+                     class="w-full px-3.5 py-2.5 rounded-2xl bg-black/40 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400 transition" />
+            </div>
+
+            <button type="submit"
+                    class="w-full py-3.5 rounded-2xl font-display font-bold text-sm text-zinc-950 bg-gradient-to-r from-amber-400 to-gold-500 shadow-lg shadow-amber-500/25 active:scale-95 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>Hantar Log Cuti</span>
+            </button>
+          </form>
+
+          <!-- Cuti History -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between px-1">
+              <h4 class="font-display font-bold text-sm text-zinc-200">Senarai Cuti Ahli</h4>
+              <span id="cuti-active-count" class="text-[11px] font-semibold text-amber-400">0 Aktif</span>
+            </div>
+            <div id="cuti-list" class="space-y-2.5"></div>
+          </div>
+        </section>
+
+        <!-- ========================================================
+             TAB 3: WAR LOG (+1 POINT WIN & LOCAL STORAGE VAULT)
+        ======================================================== -->
+        <section id="view-war" class="view-section space-y-4">
+          <!-- 4K War Points Scoreboard -->
+          <div class="glass-card-highlight rounded-3xl p-4 relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-widest text-gold-400">
+                  <i class="fa-solid fa-trophy mr-1"></i>Markah Rasmi 4K
+                </p>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <span id="war-total-points" class="font-display text-4xl font-black text-white">0</span>
+                  <span class="text-xs font-bold uppercase text-crimson-400 tracking-wider">POINTS</span>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <div class="px-3 py-2 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-center">
+                  <p id="war-win-count" class="font-display font-extrabold text-lg text-emerald-400 leading-none">0</p>
+                  <p class="text-[10px] font-semibold text-emerald-300 mt-1">WIN</p>
+                </div>
+                <div class="px-3 py-2 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-center">
+                  <p id="war-lose-count" class="font-display font-extrabold text-lg text-rose-400 leading-none">0</p>
+                  <p class="text-[10px] font-semibold text-rose-300 mt-1">LOSE</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Animated Winrate Progress Bar -->
+            <div class="mt-3.5">
+              <div class="flex justify-between text-[11px] font-semibold mb-1">
+                <span class="text-zinc-400">Kadar Kemenangan (Win Rate)</span>
+                <span id="war-winrate-label" class="text-emerald-400">0%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-black/50 overflow-hidden">
+                <div id="war-winrate-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-gold-400 transition-all duration-700" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Toggle Add War Form Button -->
+          <button id="btn-toggle-war-form" type="button"
+                  class="w-full py-3 px-4 rounded-2xl glass-card border-crimson-500/30 flex items-center justify-between text-sm font-display font-bold text-white active:scale-[0.98] transition">
+            <span class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-crimson-500/20 text-crimson-400 flex items-center justify-center">
+                <i class="fa-solid fa-crosshairs"></i>
+              </span>
+              Rekod War Baharu
+            </span>
+            <i id="war-form-chevron" class="fa-solid fa-chevron-down text-zinc-400 transition-transform duration-300"></i>
+          </button>
+
+          <!-- Collapsible War Log Form -->
+          <form id="form-war" class="hidden glass-card rounded-3xl p-4 space-y-3.5">
+            <!-- Image Upload Dropzone -->
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-400 mb-1.5">Gambar Bukti War</label>
+              <label for="war-image-input" class="block cursor-pointer">
+                <div id="war-image-dropzone" class="w-full h-36 rounded-2xl border-2 border-dashed border-white/15 bg-black/35 flex flex-col items-center justify-center gap-2 overflow-hidden relative hover:border-crimson-500/60 transition">
+                  <div id="war-image-placeholder" class="text-center px-4">
+                    <i class="fa-solid fa-camera text-2xl text-crimson-400 mb-1.5"></i>
+                    <p class="text-xs font-semibold text-zinc-300">Ketik untuk pilih gambar War</p>
+                    <p class="text-[10px] text-zinc-500 mt-0.5">Auto-mampat untuk simpanan pantas</p>
+                  </div>
+                  <img id="war-image-preview" src="" alt="Preview" class="hidden w-full h-full object-cover" />
+                </div>
+              </label>
+              <input id="war-image-input" type="file" accept="image/*" class="hidden" />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Tajuk War</label>
+              <input id="war-title" type="text" required placeholder="Contoh: War Zon Pelabuhan vs Syndicate X"
+                     class="w-full px-3.5 py-2.5 rounded-2xl bg-black/40 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-crimson-500 transition" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Tarikh</label>
+                <input id="war-date" type="date" required
+                       class="w-full px-3 py-2.5 rounded-2xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-crimson-500 transition" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Masa</label>
+                <input id="war-time" type="time" required
+                       class="w-full px-3 py-2.5 rounded-2xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-crimson-500 transition" />
+              </div>
+            </div>
+
+            <!-- Status Selector: WIN (+1 Point) or LOSE -->
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-400 mb-1.5">Keputusan War</label>
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" data-war-status="win"
+                        class="war-status-choice py-3 rounded-2xl border-2 border-emerald-500 bg-emerald-500/20 text-emerald-300 font-display font-bold text-sm flex flex-col items-center gap-0.5 active:scale-95 transition">
+                  <span><i class="fa-solid fa-crown mr-1"></i>WIN</span>
+                  <span class="text-[10px] font-semibold text-emerald-200">+1 Point 4K</span>
+                </button>
+                <button type="button" data-war-status="lose"
+                        class="war-status-choice py-3 rounded-2xl border-2 border-white/10 bg-black/30 text-zinc-400 font-display font-bold text-sm flex flex-col items-center gap-0.5 active:scale-95 transition">
+                  <span><i class="fa-solid fa-skull mr-1"></i>LOSE</span>
+                  <span class="text-[10px] font-semibold text-zinc-500">0 Point</span>
+                </button>
+              </div>
+              <input type="hidden" id="war-status-value" value="win" />
+            </div>
+
+            <button type="submit" id="btn-submit-war"
+                    class="w-full py-3.5 rounded-2xl font-display font-bold text-sm text-white bg-gradient-to-r from-crimson-600 to-gold-500 shadow-lg shadow-crimson-600/30 active:scale-95 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <span>Simpan Rekod War</span>
+            </button>
+          </form>
+
+          <!-- War Log Feed -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between px-1">
+              <h4 class="font-display font-bold text-sm text-zinc-200">Arkib War Log</h4>
+              <span class="text-[10px] text-zinc-400"><i class="fa-solid fa-hard-drive mr-1 text-gold-400"></i>Storan Lokal Gambar</span>
+            </div>
+            <div id="war-list" class="space-y-3"></div>
+          </div>
+        </section>
+
+        <!-- ========================================================
+             TAB 4: ANALISIS KEHADIRAN (BULATAN ANIMASI + MATRIKS PENUH)
+        ======================================================== -->
+        <section id="view-analisis" class="view-section space-y-4">
+          <!-- Date Navigator for Animated Circles -->
+          <div class="glass-card rounded-3xl p-4 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-crimson-400">Statistik Harian</p>
+                <h3 class="font-display text-lg font-extrabold text-white">Analisis Kehadiran</h3>
+              </div>
+              <div class="flex items-center gap-1 bg-black/40 border border-white/10 rounded-2xl p-1">
+                <button id="btn-prev-day" type="button" class="w-7 h-7 rounded-xl hover:bg-white/10 text-zinc-300 flex items-center justify-center active:scale-90 transition">
+                  <i class="fa-solid fa-chevron-left text-xs"></i>
+                </button>
+                <input id="analisis-date" type="date"
+                       class="bg-transparent text-xs font-semibold text-white focus:outline-none w-[108px] text-center" />
+                <button id="btn-next-day" type="button" class="w-7 h-7 rounded-xl hover:bg-white/10 text-zinc-300 flex items-center justify-center active:scale-90 transition">
+                  <i class="fa-solid fa-chevron-right text-xs"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3 Interactive Animated SVG Circles: HADIR, CUTI, PONTENG -->
+            <div class="grid grid-cols-3 gap-2.5">
+              <!-- HADIR Circle -->
+              <button type="button" data-circle-type="hadir"
+                      class="ring-card glass-card rounded-2xl p-3 flex flex-col items-center border border-emerald-500/25 hover:border-emerald-400/60 cursor-pointer relative overflow-hidden">
+                <div class="relative w-20 h-20 flex items-center justify-center">
+                  <svg class="w-20 h-20" viewBox="0 0 84 84">
+                    <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(16,185,129,0.14)" stroke-width="7"></circle>
+                    <circle id="ring-hadir" cx="42" cy="42" r="34" fill="none" stroke="#10b981" stroke-width="7"
+                            class="ring-circle-progress ring-glow text-emerald-400"
+                            stroke-dasharray="213.63" stroke-dashoffset="213.63"></circle>
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span id="count-hadir" class="font-display font-black text-xl text-white leading-none">0</span>
+                    <span id="pct-hadir" class="text-[9px] font-bold text-emerald-400 mt-0.5">0%</span>
+                  </div>
+                </div>
+                <span class="mt-2 text-xs font-display font-bold text-emerald-400">Hadir</span>
+                <span class="text-[9px] text-zinc-400 mt-0.5">Log Duty</span>
+              </button>
+
+              <!-- CUTI Circle -->
+              <button type="button" data-circle-type="cuti"
+                      class="ring-card glass-card rounded-2xl p-3 flex flex-col items-center border border-amber-500/25 hover:border-amber-400/60 cursor-pointer relative overflow-hidden">
+                <div class="relative w-20 h-20 flex items-center justify-center">
+                  <svg class="w-20 h-20" viewBox="0 0 84 84">
+                    <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(245,158,11,0.14)" stroke-width="7"></circle>
+                    <circle id="ring-cuti" cx="42" cy="42" r="34" fill="none" stroke="#f59e0b" stroke-width="7"
+                            class="ring-circle-progress ring-glow text-amber-400"
+                            stroke-dasharray="213.63" stroke-dashoffset="213.63"></circle>
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span id="count-cuti" class="font-display font-black text-xl text-white leading-none">0</span>
+                    <span id="pct-cuti" class="text-[9px] font-bold text-amber-400 mt-0.5">0%</span>
+                  </div>
+                </div>
+                <span class="mt-2 text-xs font-display font-bold text-amber-400">Cuti</span>
+                <span class="text-[9px] text-zinc-400 mt-0.5">Log Cuti</span>
+              </button>
+
+              <!-- PONTENG Circle -->
+              <button type="button" data-circle-type="ponteng"
+                      class="ring-card glass-card rounded-2xl p-3 flex flex-col items-center border border-rose-500/25 hover:border-rose-400/60 cursor-pointer relative overflow-hidden">
+                <div class="relative w-20 h-20 flex items-center justify-center">
+                  <svg class="w-20 h-20" viewBox="0 0 84 84">
+                    <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(244,63,94,0.14)" stroke-width="7"></circle>
+                    <circle id="ring-ponteng" cx="42" cy="42" r="34" fill="none" stroke="#f43f5e" stroke-width="7"
+                            class="ring-circle-progress ring-glow text-rose-400"
+                            stroke-dasharray="213.63" stroke-dashoffset="213.63"></circle>
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span id="count-ponteng" class="font-display font-black text-xl text-white leading-none">0</span>
+                    <span id="pct-ponteng" class="text-[9px] font-bold text-rose-400 mt-0.5">0%</span>
+                  </div>
+                </div>
+                <span class="mt-2 text-xs font-display font-bold text-rose-400">Ponteng</span>
+                <span class="text-[9px] text-zinc-400 mt-0.5">Tiada Log</span>
+              </button>
+            </div>
+
+            <p class="text-center text-[11px] text-zinc-400 bg-white/5 py-1.5 px-3 rounded-xl">
+              <i class="fa-solid fa-hand-pointer text-gold-400 mr-1.5"></i>Ketik mana-mana bulatan di atas untuk lihat senarai nama ahli
+            </p>
+          </div>
+
+          <!-- FULL ATTENDANCE MATRIX TABLE -->
+          <div class="glass-card rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h4 class="font-display font-bold text-sm text-white">Jadual Matriks Penuh</h4>
+                <p class="text-[10px] text-zinc-400">Leret kiri/kanan & ketik sel untuk perincian</p>
+              </div>
+              <div class="flex bg-black/40 p-0.5 rounded-xl border border-white/10 text-[10px] font-bold">
+                <button type="button" data-matrix-range="7" class="matrix-range-btn px-2.5 py-1 rounded-lg bg-crimson-600 text-white transition">7H</button>
+                <button type="button" data-matrix-range="14" class="matrix-range-btn px-2.5 py-1 rounded-lg text-zinc-400 transition">14H</button>
+                <button type="button" data-matrix-range="30" class="matrix-range-btn px-2.5 py-1 rounded-lg text-zinc-400 transition">30H</button>
+              </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="flex items-center gap-3 text-[10px] font-semibold text-zinc-300 bg-black/30 px-3 py-2 rounded-xl">
+              <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded-md bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 inline-flex items-center justify-center font-bold">H</span> Hadir</span>
+              <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/40 inline-flex items-center justify-center font-bold">C</span> Cuti</span>
+              <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded-md bg-rose-500/20 text-rose-400 border border-rose-500/40 inline-flex items-center justify-center font-bold">P</span> Ponteng</span>
+            </div>
+
+            <!-- Scrollable Matrix Wrapper -->
+            <div class="overflow-x-auto custom-scroll rounded-2xl border border-white/10 bg-[#101018]">
+              <table class="w-full border-collapse text-left">
+                <thead id="matrix-thead" class="bg-white/5 text-[10px] uppercase text-zinc-400"></thead>
+                <tbody id="matrix-tbody" class="divide-y divide-white/5 text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================
+             TAB 5: URUS STAFF (KHAS BOSS / HIGH TABLE SAHAJA)
+        ======================================================== -->
+        <section id="view-staff" class="view-section space-y-4">
+          <div class="glass-card rounded-3xl p-4 border-gold-500/30 bg-gradient-to-br from-gold-500/15 via-zinc-900/85 to-zinc-900/95">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-gold-400">
+                  <i class="fa-solid fa-crown mr-1"></i>Akses High Table
+                </p>
+                <h3 class="font-display text-xl font-extrabold text-white mt-0.5">Urus Staff 4K</h3>
+                <p class="text-xs text-zinc-400 mt-0.5">Daftar ahli baharu & tetapkan peranan.</p>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-gold-500/20 border border-gold-400/30 flex items-center justify-center text-gold-400 text-xl">
+                <i class="fa-solid fa-users-gear"></i>
+              </div>
+            </div>
+
+            <!-- Quick Staff Counters -->
+            <div class="grid grid-cols-3 gap-2 mt-3.5">
+              <div class="bg-black/35 rounded-2xl p-2.5 text-center border border-white/5">
+                <p id="stat-total-staff" class="font-display font-black text-lg text-white">0</p>
+                <p class="text-[10px] text-zinc-400">Jumlah</p>
+              </div>
+              <div class="bg-black/35 rounded-2xl p-2.5 text-center border border-gold-500/20">
+                <p id="stat-total-ht" class="font-display font-black text-lg text-gold-400">0</p>
+                <p class="text-[10px] text-gold-300">High Table</p>
+              </div>
+              <div class="bg-black/35 rounded-2xl p-2.5 text-center border border-crimson-500/20">
+                <p id="stat-total-ahli" class="font-display font-black text-lg text-crimson-400">0</p>
+                <p class="text-[10px] text-crimson-300">Ahli</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Add New Staff Form -->
+          <form id="form-staff" class="glass-card rounded-3xl p-4 space-y-3.5">
+            <h4 class="font-display font-bold text-sm text-white flex items-center gap-2">
+              <i class="fa-solid fa-user-plus text-gold-400"></i>
+              Tambah Ahli Baharu
+            </h4>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Nama Penuh / Nama Panggilan</label>
+              <input id="staff-name" type="text" required placeholder="Contoh: Rayyan 4K"
+                     class="w-full px-3.5 py-2.5 rounded-2xl bg-black/40 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-gold-400 transition" />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-400 mb-1.5">Pilih Role</label>
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" data-role-choice="ahli"
+                        class="role-choice-btn py-3 px-3 rounded-2xl border-2 border-crimson-500 bg-crimson-500/15 text-white font-display font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition">
+                  <i class="fa-solid fa-user text-crimson-400"></i>
+                  <span>Ahli</span>
+                </button>
+                <button type="button" data-role-choice="hightable"
+                        class="role-choice-btn py-3 px-3 rounded-2xl border-2 border-white/10 bg-black/30 text-zinc-400 font-display font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition">
+                  <i class="fa-solid fa-crown text-gold-400"></i>
+                  <span>High Table</span>
+                </button>
+              </div>
+              <input type="hidden" id="staff-role-value" value="ahli" />
+            </div>
+
+            <button type="submit"
+                    class="w-full py-3.5 rounded-2xl font-display font-bold text-sm text-zinc-950 bg-gradient-to-r from-gold-400 to-amber-500 shadow-lg shadow-gold-500/25 active:scale-95 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-plus-circle"></i>
+              <span>Daftar Staff ke Sistem</span>
+            </button>
+          </form>
+
+          <!-- Staff Directory List -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between px-1">
+              <h4 class="font-display font-bold text-sm text-zinc-200">Direktori Staff 4K</h4>
+            </div>
+            <div id="staff-list" class="space-y-2"></div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- ============================================================
+           FLOATING PORTRAIT BOTTOM NAVIGATION BAR
+      ============================================================ -->
+      <nav id="bottom-nav" class="absolute bottom-3 left-3 right-3 z-40 rounded-[26px] bg-[#14141f]/95 backdrop-blur-2xl border border-white/10 shadow-2xl shadow-black/80 px-2 py-2 flex items-center justify-around">
+        <button type="button" data-tab="duty" class="nav-btn active flex flex-col items-center gap-1 flex-1 py-1 text-zinc-400">
+          <span class="nav-icon-wrap w-10 h-9 rounded-2xl flex items-center justify-center transition-all duration-300">
+            <i class="fa-solid fa-shield-halved text-sm"></i>
+          </span>
+          <span class="text-[10px] font-bold">Duty</span>
+        </button>
+
+        <button type="button" data-tab="cuti" class="nav-btn flex flex-col items-center gap-1 flex-1 py-1 text-zinc-400">
+          <span class="nav-icon-wrap w-10 h-9 rounded-2xl flex items-center justify-center transition-all duration-300">
+            <i class="fa-solid fa-plane-departure text-sm"></i>
+          </span>
+          <span class="text-[10px] font-bold">Cuti</span>
+        </button>
+
+        <button type="button" data-tab="war" class="nav-btn flex flex-col items-center gap-1 flex-1 py-1 text-zinc-400">
+          <span class="nav-icon-wrap w-10 h-9 rounded-2xl flex items-center justify-center transition-all duration-300">
+            <i class="fa-solid fa-crosshairs text-sm"></i>
+          </span>
+          <span class="text-[10px] font-bold">War</span>
+        </button>
+
+        <button type="button" data-tab="analisis" class="nav-btn flex flex-col items-center gap-1 flex-1 py-1 text-zinc-400">
+          <span class="nav-icon-wrap w-10 h-9 rounded-2xl flex items-center justify-center transition-all duration-300">
+            <i class="fa-solid fa-chart-pie text-sm"></i>
+          </span>
+          <span class="text-[10px] font-bold">Analisis</span>
+        </button>
+
+        <!-- High Table Only Nav Tab -->
+        <button id="nav-tab-staff" type="button" data-tab="staff" class="hidden nav-btn flex flex-col items-center gap-1 flex-1 py-1 text-zinc-400">
+          <span class="nav-icon-wrap w-10 h-9 rounded-2xl flex items-center justify-center transition-all duration-300">
+            <i class="fa-solid fa-crown text-sm"></i>
+          </span>
+          <span class="text-[10px] font-bold">Staff</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ============================================================
+         INTERACTIVE BOTTOM SHEET (SENARAI NAMA BULATAN / MATRIX DETAIL)
+    ============================================================ -->
+    <div id="sheet-modal" class="sheet-backdrop absolute inset-0 z-[60] bg-black/70 backdrop-blur-sm flex items-end">
+      <div class="sheet-panel w-full max-h-[78%] bg-[#14141f] border-t border-white/15 rounded-t-[32px] p-5 flex flex-col shadow-2xl">
+        <div class="w-12 h-1.5 rounded-full bg-white/20 mx-auto mb-4"></div>
+        <div class="flex items-center justify-between mb-3">
+          <div class="min-w-0 pr-2">
+            <h3 id="sheet-title" class="font-display font-extrabold text-lg text-white truncate">Senarai Ahli</h3>
+            <p id="sheet-subtitle" class="text-xs text-zinc-400 truncate"></p>
+          </div>
+          <button id="btn-close-sheet" type="button" class="w-9 h-9 rounded-full bg-white/10 text-zinc-300 flex items-center justify-center active:scale-90 transition shrink-0">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div id="sheet-content" class="overflow-y-auto custom-scroll space-y-2 pb-4"></div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         CUSTOM CONFIRMATION MODAL (NO BROWSER ALERT/CONFIRM)
+    ============================================================ -->
+    <div id="confirm-modal" class="sheet-backdrop absolute inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-center justify-center p-6">
+      <div class="w-full max-w-xs bg-[#161622] border border-white/15 rounded-3xl p-5 text-center shadow-2xl">
+        <div id="confirm-icon" class="w-12 h-12 rounded-2xl bg-crimson-500/20 text-crimson-400 mx-auto flex items-center justify-center text-xl mb-3">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 id="confirm-title" class="font-display font-bold text-base text-white">Pengesahan</h3>
+        <p id="confirm-message" class="text-xs text-zinc-400 mt-1.5 leading-relaxed"></p>
+        <div class="grid grid-cols-2 gap-2.5 mt-5">
+          <button id="btn-confirm-cancel" type="button" class="py-2.5 rounded-2xl bg-white/10 text-zinc-200 font-semibold text-xs active:scale-95 transition">Batal</button>
+          <button id="btn-confirm-ok" type="button" class="py-2.5 rounded-2xl bg-crimson-600 text-white font-bold text-xs shadow-lg shadow-crimson-600/30 active:scale-95 transition">Teruskan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         FULLSCREEN WAR IMAGE LIGHTBOX
+    ============================================================ -->
+    <div id="lightbox-modal" class="sheet-backdrop absolute inset-0 z-[75] bg-black/92 backdrop-blur-md flex flex-col p-4">
+      <div class="flex items-center justify-between py-2">
+        <div class="min-w-0 pr-3">
+          <h4 id="lightbox-title" class="font-display font-bold text-sm text-white truncate">Gambar War</h4>
+          <p id="lightbox-meta" class="text-[11px] text-zinc-400"></p>
+        </div>
+        <button id="btn-close-lightbox" type="button" class="w-9 h-9 rounded-full bg-white/10 text-white flex items-center justify-center active:scale-90 transition shrink-0">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="flex-1 flex items-center justify-center overflow-hidden my-2">
+        <img id="lightbox-img" src="" alt="War Evidence" class="max-w-full max-h-full rounded-2xl object-contain shadow-2xl" />
+      </div>
+      <div class="pt-2 flex gap-2">
+        <button id="btn-lightbox-download" type="button"
+                class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-crimson-600 to-gold-500 text-white font-display font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition">
+          <i class="fa-solid fa-download"></i>
+          <span>Muat Turun Fail ke Peranti</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============================================================
+       FIREBASE REALTIME DATABASE & APPLICATION LOGIC
+  ============================================================ -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      push,
+      update,
+      remove,
+      onValue,
+      get
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+    /* ============================================================
+       1. FIREBASE CONFIGURATION (SYNC TO TASMIK RTDB)
+    ============================================================ */
+    const RTDB_URL = "https://tasmik-5b58e-default-rtdb.asia-southeast1.firebasedatabase.app/";
+    const firebaseConfig = {
+      databaseURL: RTDB_URL
+    };
+
+    const fbApp = initializeApp(firebaseConfig);
+    const db = getDatabase(fbApp);
+
+    // Database root path namespace for 4K Dashboard
+    const ROOT_PATH = "dashboard4k";
+    const LOCAL_IMG_PREFIX = "4k_war_img_";
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 34; // 213.628
+
+    // Bersihkan sebarang sisa sandaran lama supaya localStorage hanya untuk gambar War Log
+    try { localStorage.removeItem("4k_tasmik_fallback_v1"); } catch (_) {}
+
+    /* ============================================================
+       2. MALAYSIA TIMEZONE (UTC+8) & UTILITY HELPERS
+    ============================================================ */
+    function getMalaysiaDateObj() {
+      const now = new Date();
+      const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+      return new Date(utcMs + 8 * 3600000);
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function getTodayMYT() {
+      const d = getMalaysiaDateObj();
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    }
+
+    function getCurrentTimeMYT() {
+      const d = getMalaysiaDateObj();
+      return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    }
+
+    function shiftDateStr(dateStr, deltaDays) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+      return `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`;
+    }
+
+    function formatDateMY(dateStr) {
+      if (!dateStr) return "-";
+      const months = ["Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogo", "Sep", "Okt", "Nov", "Dis"];
+      const parts = dateStr.split("-");
+      if (parts.length !== 3) return dateStr;
+      return `${parseInt(parts[2], 10)} ${months[parseInt(parts[1], 10) - 1] || parts[1]} ${parts[0]}`;
+    }
+
+    function formatShortDayMonth(dateStr) {
+      if (!dateStr) return "";
+      const parts = dateStr.split("-");
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}`;
+    }
+
+    function getDayInitialMY(dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const day = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+      return ["Ahd", "Isn", "Sel", "Rab", "Kha", "Jum", "Sab"][day];
+    }
+
+    function calcDaysInclusive(startStr, endStr) {
+      if (!startStr || !endStr) return 0;
+      const [y1, m1, d1] = startStr.split("-").map(Number);
+      const [y2, m2, d2] = endStr.split("-").map(Number);
+      const t1 = Date.UTC(y1, m1 - 1, d1);
+      const t2 = Date.UTC(y2, m2 - 1, d2);
+      return Math.round((t2 - t1) / 86400000) + 1;
+    }
+
+    function calcDutyDuration(timeIn, timeOut) {
+      if (!timeIn || !timeOut) return null;
+      const [h1, m1] = timeIn.split(":").map(Number);
+      const [h2, m2] = timeOut.split(":").map(Number);
+      let mins = (h2 * 60 + m2) - (h1 * 60 + m1);
+      if (mins < 0) mins += 24 * 60; // overnight shift
+      const hrs = Math.floor(mins / 60);
+      const rem = mins % 60;
+      return hrs > 0 ? `${hrs}j ${rem}m` : `${rem}m`;
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getInitials(name) {
+      const parts = String(name || "?").trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function compressImageFile(file, maxWidth = 900, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Gagal membaca fail gambar."));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Format gambar tidak disokong."));
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function triggerBrowserImageDownload(dataUrl, filename = "war-4k.jpg") {
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function triggerConfetti() {
+      const colors = ["#10b981", "#fbbf24", "#f43f5e", "#ffffff", "#38bdf8"];
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 3;
+      for (let i = 0; i < 34; i++) {
+        const el = document.createElement("div");
+        el.className = "confetti-piece";
+        el.style.left = `${cx}px`;
+        el.style.top = `${cy}px`;
+        el.style.background = colors[i % colors.length];
+        const angle = (Math.PI * 2 * i) / 34 + (Math.random() - 0.5) * 0.4;
+        const dist = 70 + Math.random() * 140;
+        el.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+        el.style.setProperty("--ty", `${Math.sin(angle) * dist + 60}px`);
+        el.style.setProperty("--rot", `${Math.round((Math.random() - 0.5) * 540)}deg`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1350);
+      }
+    }
+
+    function animateCounter(el, targetValue, duration = 650) {
+      const startVal = parseInt(el.dataset.lastVal || "0", 10);
+      if (startVal === targetValue) {
+        el.textContent = String(targetValue);
+        return;
+      }
+      el.dataset.lastVal = String(targetValue);
+      const startTime = performance.now();
+      function tick(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = String(Math.round(startVal + (targetValue - startVal) * eased));
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    /* ============================================================
+       3. GLOBAL APPLICATION STATE
+    ============================================================ */
+    const state = {
+      currentUser: null,       // { id, name, role }
+      selectedLoginId: null,   // Selected staff ID on login screen
+      activeTab: "duty",       // 'duty' | 'cuti' | 'war' | 'analisis' | 'staff'
+      dutyFilter: "all",       // 'all' | 'mine'
+      matrixDays: 7,           // 7 | 14 | 30
+      analisisDate: getTodayMYT(),
+      staff: [],               // Array of staff objects
+      dutyLogs: [],            // Array of duty logs
+      cutiLogs: [],            // Array of cuti logs
+      warLogs: [],             // Array of war logs
+      pendingWarImageBase64: null,
+      memoryImageCache: {},    // Cache sesi jika kuota localStorage penuh
+      dbConnected: false,
+      firstSnapshotReceived: false,
+      permissionDenied: false,
+      permissionNotified: false,
+      seedChecked: false,
+      unsubscribers: [],
+      lightboxCurrent: null    // { dataUrl, title }
+    };
+
+    /* ============================================================
+       4. UI FEEDBACK: TOAST, BOTTOM SHEET, CONFIRM MODAL & LIGHTBOX
+    ============================================================ */
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const palette = {
+        success: "bg-emerald-500/20 border-emerald-400/40 text-emerald-200",
+        error: "bg-rose-500/20 border-rose-400/40 text-rose-200",
+        info: "bg-zinc-900/90 border-white/15 text-zinc-100"
+      };
+      const icons = {
+        success: "fa-circle-check text-emerald-400",
+        error: "fa-circle-exclamation text-rose-400",
+        info: "fa-circle-info text-gold-400"
+      };
+      const toast = document.createElement("div");
+      toast.className = `pointer-events-auto px-3.5 py-2.5 rounded-2xl border backdrop-blur-xl shadow-xl text-xs font-semibold flex items-center gap-2.5 stagger-item ${palette[type] || palette.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm shrink-0"></i><span class="leading-snug">${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.transition = "opacity 0.25s ease, transform 0.25s ease";
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-8px)";
+        setTimeout(() => toast.remove(), 260);
+      }, 3200);
+    }
+
+    const sheetModal = document.getElementById("sheet-modal");
+    function openSheet(title, subtitle, htmlContent) {
+      document.getElementById("sheet-title").textContent = title;
+      document.getElementById("sheet-subtitle").textContent = subtitle || "";
+      document.getElementById("sheet-content").innerHTML = htmlContent;
+      sheetModal.classList.add("open");
+    }
+    function closeSheet() {
+      sheetModal.classList.remove("open");
+    }
+    document.getElementById("btn-close-sheet").addEventListener("click", closeSheet);
+    sheetModal.addEventListener("click", (e) => {
+      if (e.target === sheetModal) closeSheet();
+    });
+
+    const confirmModal = document.getElementById("confirm-modal");
+    let confirmResolver = null;
+    function showConfirmModal(title, message, okLabel = "Teruskan") {
+      return new Promise((resolve) => {
+        confirmResolver = resolve;
+        document.getElementById("confirm-title").textContent = title;
+        document.getElementById("confirm-message").textContent = message;
+        document.getElementById("btn-confirm-ok").textContent = okLabel;
+        confirmModal.classList.add("open");
+      });
+    }
+    function resolveConfirm(val) {
+      confirmModal.classList.remove("open");
+      if (confirmResolver) {
+        const fn = confirmResolver;
+        confirmResolver = null;
+        fn(val);
+      }
+    }
+    document.getElementById("btn-confirm-cancel").addEventListener("click", () => resolveConfirm(false));
+    document.getElementById("btn-confirm-ok").addEventListener("click", () => resolveConfirm(true));
+    confirmModal.addEventListener("click", (e) => {
+      if (e.target === confirmModal) resolveConfirm(false);
+    });
+
+    const lightboxModal = document.getElementById("lightbox-modal");
+    function openLightbox(dataUrl, title, meta) {
+      state.lightboxCurrent = { dataUrl, title };
+      document.getElementById("lightbox-img").src = dataUrl;
+      document.getElementById("lightbox-title").textContent = title || "Gambar War";
+      document.getElementById("lightbox-meta").textContent = meta || "";
+      lightboxModal.classList.add("open");
+    }
+    function closeLightbox() {
+      lightboxModal.classList.remove("open");
+    }
+    document.getElementById("btn-close-lightbox").addEventListener("click", closeLightbox);
+    lightboxModal.addEventListener("click", (e) => {
+      if (e.target === lightboxModal) closeLightbox();
+    });
+    document.getElementById("btn-lightbox-download").addEventListener("click", () => {
+      if (!state.lightboxCurrent?.dataUrl) return;
+      const safeName = (state.lightboxCurrent.title || "war-4k").replace(/[^a-z0-9-_]/gi, "_").toLowerCase();
+      triggerBrowserImageDownload(state.lightboxCurrent.dataUrl, `${safeName}.jpg`);
+      showToast("Fail gambar sedang dimuat turun ke peranti.", "success");
+    });
+
+    /* ============================================================
+       5. LOCAL STORAGE HELPERS (WAR LOG IMAGES ONLY)
+    ============================================================ */
+    function getWarImageStorageKey(warId) {
+      const uid = state.currentUser?.id || "guest";
+      return `${LOCAL_IMG_PREFIX}${uid}_${warId}`;
+    }
+
+    function getImageFromLocalStorage(warId) {
+      const key = getWarImageStorageKey(warId);
+      if (state.memoryImageCache[key]) return state.memoryImageCache[key];
+      try {
+        return localStorage.getItem(key);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function saveImageToLocalStorage(warId, dataUrl) {
+      const key = getWarImageStorageKey(warId);
+      state.memoryImageCache[key] = dataUrl;
+      try {
+        localStorage.setItem(key, dataUrl);
+      } catch (err) {
+        console.warn("Kuota Local Storage penuh, menggunakan cache sesi.", err);
+      }
+    }
+
+    /* ============================================================
+       6. DIRECT FIREBASE REALTIME DATABASE ADAPTER (100% CLOUD SYNC)
+    ============================================================ */
+    function isPermissionDenied(err) {
+      const msg = String(err?.code || err?.message || err || "").toLowerCase();
+      return msg.includes("permission_denied") || msg.includes("permission denied");
+    }
+
+    function getDefaultStaffSeed() {
+      const now = Date.now();
+      return {
+        staff_boss_4k: { id: "staff_boss_4k", name: "Boss 4K", role: "hightable", createdAt: now },
+        staff_ahli_1: { id: "staff_ahli_1", name: "Khai 4K", role: "ahli", createdAt: now + 1 },
+        staff_ahli_2: { id: "staff_ahli_2", name: "Aiman 4K", role: "ahli", createdAt: now + 2 },
+        staff_ahli_3: { id: "staff_ahli_3", name: "Zul 4K", role: "ahli", createdAt: now + 3 }
+      };
+    }
+
+    function activatePermissionDeniedSessionMode() {
+      state.permissionDenied = true;
+      updateConnectionBadges("Akses Firebase Disekat (Semak Rules RTDB)");
+
+      // Muatkan senarai ahli dalam memori sesi sahaja (bukan localStorage) agar UI kekal berfungsi
+      if (state.staff.length === 0) {
+        applyStaffSnapshot(getDefaultStaffSeed());
+      }
+
+      if (!state.permissionNotified) {
+        state.permissionNotified = true;
+        showToast("Firebase RTDB menyekat akses (Permission Denied). Sila benarkan Rules pada laluan /dashboard4k.", "error");
+      }
+    }
+
+    function updateConnectionBadges(errorMsg = "") {
+      const loginDot = document.getElementById("login-fb-dot");
+      const loginText = document.getElementById("login-fb-text");
+      const headerDot = document.getElementById("header-fb-dot");
+
+      if (errorMsg) {
+        loginDot.className = "w-2 h-2 rounded-full bg-rose-500";
+        loginText.textContent = errorMsg;
+        headerDot.className = "w-2 h-2 rounded-full bg-rose-500 shrink-0";
+      } else if (state.permissionDenied) {
+        loginDot.className = "w-2 h-2 rounded-full bg-rose-500";
+        loginText.textContent = "Akses Firebase Disekat (Semak Rules RTDB)";
+        headerDot.className = "w-2 h-2 rounded-full bg-rose-500 shrink-0";
+      } else if (state.dbConnected && state.firstSnapshotReceived) {
+        loginDot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        loginText.textContent = "Firebase Live Sync Aktif";
+        headerDot.className = "w-2 h-2 rounded-full bg-emerald-400 shrink-0";
+      } else if (state.dbConnected) {
+        loginDot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+        loginText.textContent = "Menyegerakkan data Firebase...";
+        headerDot.className = "w-2 h-2 rounded-full bg-emerald-400 shrink-0";
+      } else {
+        loginDot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+        loginText.textContent = "Menyambung ke Firebase...";
+        headerDot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0";
+      }
+    }
+
+    function applySessionMutation(collection, action, id, payload) {
+      if (collection === "staff") {
+        if (action === "create") state.staff.push({ id, ...payload });
+        else if (action === "update") state.staff = state.staff.map(s => s.id === id ? { ...s, ...payload } : s);
+        else if (action === "delete") state.staff = state.staff.filter(s => s.id !== id);
+        const map = {};
+        state.staff.forEach(s => { map[s.id] = s; });
+        applyStaffSnapshot(map);
+      } else if (collection === "dutyLogs") {
+        if (action === "create") state.dutyLogs.unshift({ id, ...payload });
+        else if (action === "update") state.dutyLogs = state.dutyLogs.map(d => d.id === id ? { ...d, ...payload } : d);
+        else if (action === "delete") state.dutyLogs = state.dutyLogs.filter(d => d.id !== id);
+        renderDutySection();
+        renderAnalisis();
+      } else if (collection === "cutiLogs") {
+        if (action === "create") state.cutiLogs.unshift({ id, ...payload });
+        else if (action === "delete") state.cutiLogs = state.cutiLogs.filter(c => c.id !== id);
+        renderCutiSection();
+        renderAnalisis();
+      } else if (collection === "warLogs") {
+        if (action === "create") state.warLogs.unshift({ id, ...payload });
+        else if (action === "delete") state.warLogs = state.warLogs.filter(w => w.id !== id);
+        renderWarSection();
+      }
+    }
+
+    async function createRecord(collection, payload, includeIdField = false) {
+      const newRef = push(ref(db, `${ROOT_PATH}/${collection}`));
+      const id = newRef.key || `local_${Date.now()}`;
+      const data = includeIdField ? { ...payload, id } : payload;
+      try {
+        await set(newRef, data);
+        state.permissionDenied = false;
+        updateConnectionBadges();
+        return id;
+      } catch (err) {
+        if (isPermissionDenied(err)) {
+          activatePermissionDeniedSessionMode();
+          applySessionMutation(collection, "create", id, data);
+          return id;
+        }
+        throw err;
+      }
+    }
+
+    async function updateRecord(collection, id, patch) {
+      try {
+        await update(ref(db, `${ROOT_PATH}/${collection}/${id}`), patch);
+        state.permissionDenied = false;
+        updateConnectionBadges();
+      } catch (err) {
+        if (isPermissionDenied(err)) {
+          activatePermissionDeniedSessionMode();
+          applySessionMutation(collection, "update", id, patch);
+          return;
+        }
+        throw err;
+      }
+    }
+
+    async function deleteRecord(collection, id) {
+      try {
+        await remove(ref(db, `${ROOT_PATH}/${collection}/${id}`));
+        state.permissionDenied = false;
+        updateConnectionBadges();
+      } catch (err) {
+        if (isPermissionDenied(err)) {
+          activatePermissionDeniedSessionMode();
+          applySessionMutation(collection, "delete", id);
+          return;
+        }
+        throw err;
+      }
+    }
+
+    async function saveWarImageToBackend(warId, dataUrl) {
+      try {
+        await set(ref(db, `${ROOT_PATH}/warImages/${warId}`), {
+          dataUrl,
+          updatedAt: Date.now()
+        });
+      } catch (err) {
+        if (isPermissionDenied(err)) {
+          activatePermissionDeniedSessionMode();
+          return;
+        }
+        throw err;
+      }
+    }
+
+    async function fetchWarImageFromBackend(warId) {
+      try {
+        const snap = await get(ref(db, `${ROOT_PATH}/warImages/${warId}`));
+        const val = snap.val();
+        return val?.dataUrl || null;
+      } catch (err) {
+        if (isPermissionDenied(err)) {
+          activatePermissionDeniedSessionMode();
+          return null;
+        }
+        throw err;
+      }
+    }
+
+    /* ============================================================
+       7. FIREBASE REALTIME LISTENERS & INITIAL AUTO-SEED
+    ============================================================ */
+    function applyStaffSnapshot(val) {
+      state.staff = Object.entries(val || {})
+        .map(([id, item]) => ({ id, ...item }))
+        .sort((a, b) => {
+          if (a.role === "hightable" && b.role !== "hightable") return -1;
+          if (a.role !== "hightable" && b.role === "hightable") return 1;
+          return (a.name || "").localeCompare(b.name || "");
+        });
+
+      if (state.currentUser) {
+        const fresh = state.staff.find(s => s.id === state.currentUser.id);
+        if (fresh) {
+          state.currentUser = fresh;
+          updateHeaderUserUI();
+        }
+      }
+
+      renderLoginNameList();
+      renderStaffSection();
+      renderAnalisis();
+    }
+
+    function applyDutySnapshot(val) {
+      state.dutyLogs = Object.entries(val || {})
+        .map(([id, item]) => ({ id, ...item }))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      renderDutySection();
+      renderAnalisis();
+    }
+
+    function applyCutiSnapshot(val) {
+      state.cutiLogs = Object.entries(val || {})
+        .map(([id, item]) => ({ id, ...item }))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      renderCutiSection();
+      renderAnalisis();
+    }
+
+    function applyWarSnapshot(val) {
+      state.warLogs = Object.entries(val || {})
+        .map(([id, item]) => ({ id, ...item }))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      renderWarSection();
+    }
+
+    let seedingInProgress = false;
+
+    async function seedDefaultStaffIfEmpty() {
+      if (seedingInProgress || state.seedChecked || state.permissionDenied) return;
+      seedingInProgress = true;
+      state.seedChecked = true;
+      try {
+        const metaSnap = await get(ref(db, `${ROOT_PATH}/meta/seeded`));
+        if (!metaSnap.exists()) {
+          await set(ref(db, `${ROOT_PATH}/staff`), getDefaultStaffSeed());
+          await set(ref(db, `${ROOT_PATH}/meta/seeded`), true);
+          showToast("Data permulaan 4K berjaya disegerakkan ke Firebase.", "success");
+        }
+      } catch (err) {
+        if (isPermissionDenied(err)) {
+          activatePermissionDeniedSessionMode();
+        } else {
+          state.seedChecked = false;
+          updateConnectionBadges("Gagal menyambung ke Firebase");
+        }
+      } finally {
+        seedingInProgress = false;
+      }
+    }
+
+    function cleanupFirebaseListeners() {
+      state.unsubscribers.forEach(unsub => {
+        try { unsub(); } catch (_) {}
+      });
+      state.unsubscribers = [];
+    }
+
+    function initFirebaseListeners() {
+      cleanupFirebaseListeners();
+
+      const unsubConn = onValue(ref(db, ".info/connected"), (snap) => {
+        state.dbConnected = snap.val() === true;
+        updateConnectionBadges();
+      });
+
+      const handleListenerError = (err) => {
+        if (isPermissionDenied(err)) {
+          activatePermissionDeniedSessionMode();
+          return;
+        }
+        updateConnectionBadges("Ralat sambungan Firebase");
+        showToast("Sambungan Firebase terganggu. Sila semak rangkaian anda.", "error");
+      };
+
+      const unsubStaff = onValue(ref(db, `${ROOT_PATH}/staff`), (snap) => {
+        state.firstSnapshotReceived = true;
+        state.permissionDenied = false;
+        updateConnectionBadges();
+        const val = snap.val();
+        if (!val || Object.keys(val).length === 0) {
+          applyStaffSnapshot({});
+          seedDefaultStaffIfEmpty();
+        } else {
+          state.seedChecked = true;
+          applyStaffSnapshot(val);
+        }
+      }, handleListenerError);
+
+      const unsubDuty = onValue(ref(db, `${ROOT_PATH}/dutyLogs`), (snap) => {
+        applyDutySnapshot(snap.val() || {});
+      }, handleListenerError);
+
+      const unsubCuti = onValue(ref(db, `${ROOT_PATH}/cutiLogs`), (snap) => {
+        applyCutiSnapshot(snap.val() || {});
+      }, handleListenerError);
+
+      const unsubWar = onValue(ref(db, `${ROOT_PATH}/warLogs`), (snap) => {
+        applyWarSnapshot(snap.val() || {});
+      }, handleListenerError);
+
+      state.unsubscribers = [unsubConn, unsubStaff, unsubDuty, unsubCuti, unsubWar];
+    }
+
+    /* ============================================================
+       8. LOGIN & NAVIGATION FLOW (PILIH NAMA TANPA PASSWORD)
+    ============================================================ */
+    const loginSearchInput = document.getElementById("login-search");
+    const loginSubmitBtn = document.getElementById("btn-login-submit");
+
+    function renderLoginNameList() {
+      const listEl = document.getElementById("login-name-list");
+      const countEl = document.getElementById("login-staff-count");
+      const keyword = (loginSearchInput.value || "").trim().toLowerCase();
+
+      const filtered = state.staff.filter(s =>
+        (s.name || "").toLowerCase().includes(keyword)
+      );
+
+      countEl.textContent = `${state.staff.length} Ahli`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="py-7 text-center text-zinc-500 text-xs">
+            <i class="fa-solid fa-user-slash text-lg mb-2 opacity-60"></i>
+            <p>${state.staff.length === 0 ? "Tiada ahli berdaftar lagi." : "Nama tidak ditemui."}</p>
+          </div>`;
+        loginSubmitBtn.disabled = true;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((person, idx) => {
+        const isSelected = state.selectedLoginId === person.id;
+        const isHT = person.role === "hightable";
+        return `
+          <button type="button" data-pick-staff="${escapeHTML(person.id)}"
+                  style="animation-delay: ${Math.min(idx * 35, 220)}ms;"
+                  class="stagger-item w-full p-3 rounded-2xl border text-left flex items-center justify-between gap-3 transition active:scale-[0.98] ${
+                    isSelected
+                      ? "bg-gradient-to-r from-crimson-600/25 to-gold-500/15 border-crimson-500 shadow-md shadow-crimson-600/20"
+                      : "bg-black/35 border-white/10 hover:border-white/25"
+                  }">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center font-display font-extrabold text-xs shrink-0 ${
+                isHT
+                  ? "bg-gradient-to-br from-gold-400 to-amber-600 text-zinc-950"
+                  : "bg-white/10 text-zinc-200"
+              }">
+                ${escapeHTML(getInitials(person.name))}
+              </div>
+              <div class="min-w-0">
+                <p class="font-display font-bold text-sm text-white truncate">${escapeHTML(person.name)}</p>
+                <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider ${
+                  isHT ? "text-gold-400" : "text-zinc-400"
+                }">
+                  <i class="fa-solid ${isHT ? "fa-crown" : "fa-user"} text-[9px]"></i>
+                  ${isHT ? "High Table (Boss)" : "Ahli 4K"}
+                </span>
+              </div>
+            </div>
+            <div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 border ${
+              isSelected
+                ? "bg-crimson-500 border-crimson-400 text-white"
+                : "border-white/20 text-transparent"
+            }">
+              <i class="fa-solid fa-check text-[10px]"></i>
+            </div>
+          </button>`;
+      }).join("");
+
+      listEl.querySelectorAll("[data-pick-staff]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedLoginId = btn.dataset.pickStaff;
+          loginSubmitBtn.disabled = false;
+          renderLoginNameList();
+        });
+      });
+
+      const stillValid = state.staff.some(s => s.id === state.selectedLoginId);
+      loginSubmitBtn.disabled = !stillValid;
+    }
+
+    loginSearchInput.addEventListener("input", renderLoginNameList);
+
+    loginSubmitBtn.addEventListener("click", () => {
+      const user = state.staff.find(s => s.id === state.selectedLoginId);
+      if (!user) return;
+      state.currentUser = user;
+      enterDashboard();
+    });
+
+    function updateHeaderUserUI() {
+      if (!state.currentUser) return;
+      const isHT = state.currentUser.role === "hightable";
+      document.getElementById("header-user-name").textContent = state.currentUser.name;
+      const roleEl = document.getElementById("header-user-role");
+      roleEl.textContent = isHT ? "HIGH TABLE" : "AHLI 4K";
+      roleEl.className = isHT
+        ? "text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-gold-500/20 text-gold-300 border border-gold-400/30"
+        : "text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-white/10 text-zinc-300";
+
+      document.getElementById("header-today-label").textContent = formatDateMY(getTodayMYT());
+
+      const staffTabBtn = document.getElementById("nav-tab-staff");
+      if (isHT) {
+        staffTabBtn.classList.remove("hidden");
+      } else {
+        staffTabBtn.classList.add("hidden");
+        if (state.activeTab === "staff") switchTab("duty");
+      }
+    }
+
+    function enterDashboard() {
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("main-app").classList.remove("hidden");
+      updateHeaderUserUI();
+      initDefaultFormDates();
+      switchTab("duty");
+      renderDutySection();
+      renderCutiSection();
+      renderWarSection();
+      renderAnalisis();
+      renderStaffSection();
+      showToast(`Selamat datang, ${state.currentUser.name}!`, "success");
+    }
+
+    document.getElementById("btn-logout").addEventListener("click", async () => {
+      const ok = await showConfirmModal("Log Keluar?", "Anda akan kembali ke skrin pemilihan nama ahli.", "Log Keluar");
+      if (!ok) return;
+      state.currentUser = null;
+      state.selectedLoginId = null;
+      document.getElementById("main-app").classList.add("hidden");
+      document.getElementById("login-screen").classList.remove("hidden");
+      renderLoginNameList();
+      showToast("Anda telah log keluar.", "info");
+    });
+
+    function switchTab(tabName) {
+      if (tabName === "staff" && state.currentUser?.role !== "hightable") {
+        showToast("Hanya High Table (Boss) dibenarkan mengurus staff.", "error");
+        return;
+      }
+      state.activeTab = tabName;
+
+      document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
+      const target = document.getElementById(`view-${tabName}`);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+
+      document.getElementById("view-container").scrollTo({ top: 0, behavior: "smooth" });
+
+      if (tabName === "analisis") {
+        // Trigger smooth circle ring animation when opening Analisis tab
+        requestAnimationFrame(() => renderAnalisis(true));
+      } else if (tabName === "war") {
+        renderWarSection();
+      }
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function initDefaultFormDates() {
+      const today = getTodayMYT();
+      const nowTime = getCurrentTimeMYT();
+      document.getElementById("duty-date").value = today;
+      document.getElementById("duty-time-in").value = nowTime;
+      document.getElementById("cuti-start").value = today;
+      document.getElementById("cuti-return").value = shiftDateStr(today, 2);
+      updateCutiDurationPreview();
+      document.getElementById("war-date").value = today;
+      document.getElementById("war-time").value = nowTime;
+      state.analisisDate = today;
+      document.getElementById("analisis-date").value = today;
+    }
+
+    /* ============================================================
+       9. MODULE 1: LOG DUTY (MASUK & KELUAR)
+    ============================================================ */
+    document.getElementById("btn-fill-now-duty").addEventListener("click", () => {
+      document.getElementById("duty-date").value = getTodayMYT();
+      document.getElementById("duty-time-in").value = getCurrentTimeMYT();
+      showToast("Tarikh & masa semasa telah diisi.", "info");
+    });
+
+    document.querySelectorAll(".duty-filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.dutyFilter = btn.dataset.dutyFilter;
+        document.querySelectorAll(".duty-filter-btn").forEach(b => {
+          const active = b.dataset.dutyFilter === state.dutyFilter;
+          b.className = `duty-filter-btn px-2.5 py-1 rounded-lg font-semibold transition ${
+            active ? "bg-crimson-600 text-white" : "text-zinc-400"
+          }`;
+        });
+        renderDutySection();
+      });
+    });
+
+    document.getElementById("form-duty").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.currentUser) return;
+      const date = document.getElementById("duty-date").value;
+      const timeIn = document.getElementById("duty-time-in").value;
+      const timeOut = document.getElementById("duty-time-out").value;
+      const note = document.getElementById("duty-note").value.trim();
+
+      if (!date || !timeIn) {
+        showToast("Sila isi tarikh dan masa masuk duty.", "error");
+        return;
+      }
+
+      try {
+        await createRecord("dutyLogs", {
+          staffId: state.currentUser.id,
+          staffName: state.currentUser.name,
+          date,
+          timeIn,
+          timeOut,
+          note,
+          status: timeOut ? "selesai" : "bertugas",
+          createdAt: Date.now()
+        });
+        document.getElementById("duty-time-out").value = "";
+        document.getElementById("duty-note").value = "";
+        showToast(state.permissionDenied ? "Log Duty direkod dalam sesi (Firebase RTDB disekat)." : "Log Duty berjaya disimpan!", "success");
+      } catch (err) {
+        showToast("Gagal menyimpan Log Duty.", "error");
+      }
+    });
+
+    document.getElementById("btn-quick-clockout").addEventListener("click", async () => {
+      const today = getTodayMYT();
+      const activeDuty = state.dutyLogs.find(
+        d => d.staffId === state.currentUser?.id && d.date === today && !d.timeOut
+      );
+      if (!activeDuty) return;
+      try {
+        const nowTime = getCurrentTimeMYT();
+        await updateRecord("dutyLogs", activeDuty.id, {
+          timeOut: nowTime,
+          status: "selesai"
+        });
+        showToast(`Masa keluar direkodkan (${nowTime}).`, "success");
+      } catch (err) {
+        showToast("Gagal mengemas kini masa keluar.", "error");
+      }
+    });
+
+    function renderDutySection() {
+      if (!state.currentUser) return;
+
+      // Active duty shortcut banner for current user today
+      const today = getTodayMYT();
+      const activeDuty = state.dutyLogs.find(
+        d => d.staffId === state.currentUser.id && d.date === today && !d.timeOut
+      );
+      const bannerEl = document.getElementById("active-duty-banner");
+      if (activeDuty) {
+        bannerEl.classList.remove("hidden");
+        document.getElementById("active-duty-time").textContent = `sejak ${activeDuty.timeIn}`;
+      } else {
+        bannerEl.classList.add("hidden");
+      }
+
+      const listEl = document.getElementById("duty-list");
+      const logs = state.dutyFilter === "mine"
+        ? state.dutyLogs.filter(d => d.staffId === state.currentUser.id)
+        : state.dutyLogs;
+
+      if (logs.length === 0) {
+        listEl.innerHTML = `
+          <div class="glass-card rounded-3xl p-6 text-center text-zinc-500 text-xs">
+            <i class="fa-solid fa-clipboard-list text-2xl mb-2 opacity-50"></i>
+            <p>Belum ada rekod Log Duty lagi.</p>
+          </div>`;
+        return;
+      }
+
+      const isBoss = state.currentUser.role === "hightable";
+      listEl.innerHTML = logs.slice(0, 40).map((log, idx) => {
+        const isActive = !log.timeOut;
+        const canEdit = isBoss || log.staffId === state.currentUser.id;
+        const duration = calcDutyDuration(log.timeIn, log.timeOut);
+        return `
+          <div style="animation-delay: ${Math.min(idx * 30, 180)}ms;" class="stagger-item glass-card rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl ${isActive ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" : "bg-white/10 text-zinc-200"} flex items-center justify-center font-display font-bold text-xs shrink-0">
+                  ${escapeHTML(getInitials(log.staffName))}
+                </div>
+                <div class="min-w-0">
+                  <p class="font-display font-bold text-sm text-white truncate">${escapeHTML(log.staffName)}</p>
+                  <p class="text-[11px] text-zinc-400">${escapeHTML(formatDateMY(log.date))}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase ${
+                  isActive
+                    ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                    : "bg-zinc-800 text-zinc-300 border border-white/10"
+                }">
+                  ${isActive ? "Aktif" : (duration || "Selesai")}
+                </span>
+                ${canEdit ? `
+                  <button type="button" data-del-duty="${escapeHTML(log.id)}" class="btn-del-duty w-7 h-7 rounded-xl bg-white/5 hover:bg-rose-500/20 text-zinc-400 hover:text-rose-400 flex items-center justify-center active:scale-90 transition">
+                    <i class="fa-solid fa-trash-can text-[11px]"></i>
+                  </button>` : ""}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="px-3 py-2 rounded-xl bg-black/35 border border-white/5 flex items-center justify-between">
+                <span class="text-zinc-400 text-[10px] uppercase font-semibold">Masuk</span>
+                <span class="font-display font-bold text-emerald-400">${escapeHTML(log.timeIn || "-")}</span>
+              </div>
+              <div class="px-3 py-2 rounded-xl bg-black/35 border border-white/5 flex items-center justify-between">
+                <span class="text-zinc-400 text-[10px] uppercase font-semibold">Keluar</span>
+                <span class="font-display font-bold ${isActive ? "text-amber-400" : "text-rose-400"}">${escapeHTML(log.timeOut || "Belum")}</span>
+              </div>
+            </div>
+
+            ${log.note ? `<p class="text-[11px] text-zinc-400 bg-white/5 px-3 py-1.5 rounded-xl"><i class="fa-regular fa-note-sticky mr-1.5 text-zinc-500"></i>${escapeHTML(log.note)}</p>` : ""}
+
+            ${isActive && canEdit ? `
+              <button type="button" data-clockout-id="${escapeHTML(log.id)}"
+                      class="btn-card-clockout w-full py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                <span>Rekod Masa Keluar Sekarang</span>
+              </button>` : ""}
+          </div>`;
+      }).join("");
+
+      listEl.querySelectorAll(".btn-card-clockout").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.clockoutId;
+          const nowTime = getCurrentTimeMYT();
+          await updateRecord("dutyLogs", id, { timeOut: nowTime, status: "selesai" });
+          showToast(`Masa keluar direkod (${nowTime}).`, "success");
+        });
+      });
+
+      listEl.querySelectorAll(".btn-del-duty").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const ok = await showConfirmModal("Padam Log Duty?", "Rekod duty ini akan dipadam secara kekal.", "Padam");
+          if (!ok) return;
+          await deleteRecord("dutyLogs", btn.dataset.delDuty);
+          showToast("Log Duty dipadam.", "info");
+        });
+      });
+    }
+
+    /* ============================================================
+       10. MODULE 2: LOG CUTI (TARIKH CUTI & TARIKH MASUK NEGARA)
+    ============================================================ */
+    const cutiStartInput = document.getElementById("cuti-start");
+    const cutiReturnInput = document.getElementById("cuti-return");
+
+    function updateCutiDurationPreview() {
+      const s = cutiStartInput.value;
+      const r = cutiReturnInput.value;
+      const box = document.getElementById("cuti-duration-preview");
+      const label = document.getElementById("cuti-duration-days");
+      if (!s || !r) {
+        box.classList.add("hidden");
+        return;
+      }
+      const days = calcDaysInclusive(s, r);
+      if (days <= 0) {
+        box.classList.remove("hidden");
+        label.textContent = "Tarikh masuk mesti selepas tarikh cuti";
+        label.className = "font-bold text-rose-400";
+      } else {
+        box.classList.remove("hidden");
+        label.textContent = `${days} Hari`;
+        label.className = "font-bold text-amber-300";
+      }
+    }
+
+    cutiStartInput.addEventListener("change", updateCutiDurationPreview);
+    cutiReturnInput.addEventListener("change", updateCutiDurationPreview);
+
+    document.getElementById("form-cuti").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.currentUser) return;
+      const startDate = cutiStartInput.value;
+      const returnDate = cutiReturnInput.value;
+      const reason = document.getElementById("cuti-reason").value.trim();
+
+      if (!startDate || !returnDate) {
+        showToast("Sila pilih Tarikh Cuti dan Tarikh Masuk Negara.", "error");
+        return;
+      }
+      if (returnDate < startDate) {
+        showToast("Tarikh Masuk Negara tidak boleh sebelum Tarikh Cuti.", "error");
+        return;
+      }
+
+      try {
+        await createRecord("cutiLogs", {
+          staffId: state.currentUser.id,
+          staffName: state.currentUser.name,
+          startDate,
+          returnDate,
+          reason,
+          createdAt: Date.now()
+        });
+        document.getElementById("cuti-reason").value = "";
+        showToast(state.permissionDenied ? "Log Cuti direkod dalam sesi (Firebase RTDB disekat)." : "Log Cuti berjaya direkodkan!", "success");
+      } catch (err) {
+        showToast("Gagal menghantar Log Cuti.", "error");
+      }
+    });
+
+    function renderCutiSection() {
+      if (!state.currentUser) return;
+      const listEl = document.getElementById("cuti-list");
+      const today = getTodayMYT();
+
+      const activeCount = state.cutiLogs.filter(c => c.startDate <= today && today <= c.returnDate).length;
+      document.getElementById("cuti-active-count").textContent = `${activeCount} Sedang Cuti`;
+
+      if (state.cutiLogs.length === 0) {
+        listEl.innerHTML = `
+          <div class="glass-card rounded-3xl p-6 text-center text-zinc-500 text-xs">
+            <i class="fa-solid fa-umbrella-beach text-2xl mb-2 opacity-50"></i>
+            <p>Tiada rekod cuti buat masa ini.</p>
+          </div>`;
+        return;
+      }
+
+      const isBoss = state.currentUser.role === "hightable";
+      listEl.innerHTML = state.cutiLogs.slice(0, 40).map((item, idx) => {
+        let statusLabel = "Tamat";
+        let statusClass = "bg-zinc-800 text-zinc-400 border-white/10";
+        if (today < item.startDate) {
+          statusLabel = "Akan Datang";
+          statusClass = "bg-sky-500/20 text-sky-300 border-sky-500/30";
+        } else if (today >= item.startDate && today <= item.returnDate) {
+          statusLabel = "Sedang Cuti";
+          statusClass = "bg-amber-500/20 text-amber-300 border-amber-500/35";
+        }
+        const days = calcDaysInclusive(item.startDate, item.returnDate);
+        const canDel = isBoss || item.staffId === state.currentUser.id;
+
+        return `
+          <div style="animation-delay: ${Math.min(idx * 30, 180)}ms;" class="stagger-item glass-card rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 flex items-center justify-center font-display font-bold text-xs shrink-0">
+                  ${escapeHTML(getInitials(item.staffName))}
+                </div>
+                <div class="min-w-0">
+                  <p class="font-display font-bold text-sm text-white truncate">${escapeHTML(item.staffName)}</p>
+                  <p class="text-[11px] text-zinc-400">${days} Hari Cuti</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold border ${statusClass}">${statusLabel}</span>
+                ${canDel ? `
+                  <button type="button" data-del-cuti="${escapeHTML(item.id)}" class="btn-del-cuti w-7 h-7 rounded-xl bg-white/5 hover:bg-rose-500/20 text-zinc-400 hover:text-rose-400 flex items-center justify-center active:scale-90 transition">
+                    <i class="fa-solid fa-trash-can text-[11px]"></i>
+                  </button>` : ""}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="px-3 py-2 rounded-xl bg-black/35 border border-white/5">
+                <p class="text-[10px] text-amber-300 font-semibold uppercase">Tarikh Cuti</p>
+                <p class="font-display font-bold text-white mt-0.5">${escapeHTML(formatDateMY(item.startDate))}</p>
+              </div>
+              <div class="px-3 py-2 rounded-xl bg-black/35 border border-white/5">
+                <p class="text-[10px] text-sky-300 font-semibold uppercase">Masuk Negara</p>
+                <p class="font-display font-bold text-white mt-0.5">${escapeHTML(formatDateMY(item.returnDate))}</p>
+              </div>
+            </div>
+
+            ${item.reason ? `<p class="text-[11px] text-zinc-400 bg-white/5 px-3 py-1.5 rounded-xl"><i class="fa-solid fa-comment-dots mr-1.5 text-amber-400/70"></i>${escapeHTML(item.reason)}</p>` : ""}
+          </div>`;
+      }).join("");
+
+      listEl.querySelectorAll(".btn-del-cuti").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const ok = await showConfirmModal("Padam Log Cuti?", "Rekod cuti ini akan dipadam dari sistem.", "Padam");
+          if (!ok) return;
+          await deleteRecord("cutiLogs", btn.dataset.delCuti);
+          showToast("Log Cuti dipadam.", "info");
+        });
+      });
+    }
+
+    /* ============================================================
+       11. MODULE 3: WAR LOG (+1 POINT WIN & LOCAL STORAGE IMAGES)
+    ============================================================ */
+    const warFormEl = document.getElementById("form-war");
+    const warChevron = document.getElementById("war-form-chevron");
+    document.getElementById("btn-toggle-war-form").addEventListener("click", () => {
+      warFormEl.classList.toggle("hidden");
+      warChevron.style.transform = warFormEl.classList.contains("hidden") ? "rotate(0deg)" : "rotate(180deg)";
+    });
+
+    // Status WIN / LOSE toggle buttons
+    document.querySelectorAll(".war-status-choice").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const val = btn.dataset.warStatus;
+        document.getElementById("war-status-value").value = val;
+        document.querySelectorAll(".war-status-choice").forEach(b => {
+          const isWinBtn = b.dataset.warStatus === "win";
+          const active = b.dataset.warStatus === val;
+          if (active && isWinBtn) {
+            b.className = "war-status-choice py-3 rounded-2xl border-2 border-emerald-500 bg-emerald-500/20 text-emerald-300 font-display font-bold text-sm flex flex-col items-center gap-0.5 active:scale-95 transition";
+          } else if (active && !isWinBtn) {
+            b.className = "war-status-choice py-3 rounded-2xl border-2 border-rose-500 bg-rose-500/20 text-rose-300 font-display font-bold text-sm flex flex-col items-center gap-0.5 active:scale-95 transition";
+          } else {
+            b.className = "war-status-choice py-3 rounded-2xl border-2 border-white/10 bg-black/30 text-zinc-400 font-display font-bold text-sm flex flex-col items-center gap-0.5 active:scale-95 transition";
+          }
+        });
+      });
+    });
+
+    // War image file input & auto-compress
+    document.getElementById("war-image-input").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImageFile(file, 900, 0.72);
+        state.pendingWarImageBase64 = compressed;
+        const preview = document.getElementById("war-image-preview");
+        preview.src = compressed;
+        preview.classList.remove("hidden");
+        document.getElementById("war-image-placeholder").classList.add("hidden");
+        showToast("Gambar War sedia dimuat naik.", "success");
+      } catch (err) {
+        showToast(err.message || "Gagal memproses gambar.", "error");
+      }
+    });
+
+    document.getElementById("form-war").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.currentUser) return;
+      const title = document.getElementById("war-title").value.trim();
+      const date = document.getElementById("war-date").value;
+      const time = document.getElementById("war-time").value;
+      const status = document.getElementById("war-status-value").value || "win";
+      const points = status === "win" ? 1 : 0;
+
+      if (!title || !date || !time) {
+        showToast("Sila lengkapkan tajuk, tarikh dan masa war.", "error");
+        return;
+      }
+
+      const submitBtn = document.getElementById("btn-submit-war");
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i><span>Menyimpan...</span>`;
+
+      try {
+        const hasImage = Boolean(state.pendingWarImageBase64);
+        const warId = await createRecord("warLogs", {
+          title,
+          date,
+          time,
+          status,
+          points,
+          hasImage,
+          uploadedById: state.currentUser.id,
+          uploadedByName: state.currentUser.name,
+          createdAt: Date.now()
+        });
+
+        if (hasImage) {
+          await saveWarImageToBackend(warId, state.pendingWarImageBase64);
+          saveImageToLocalStorage(warId, state.pendingWarImageBase64);
+        }
+
+        // Reset form
+        document.getElementById("war-title").value = "";
+        document.getElementById("war-image-input").value = "";
+        state.pendingWarImageBase64 = null;
+        document.getElementById("war-image-preview").classList.add("hidden");
+        document.getElementById("war-image-preview").src = "";
+        document.getElementById("war-image-placeholder").classList.remove("hidden");
+        warFormEl.classList.add("hidden");
+        warChevron.style.transform = "rotate(0deg)";
+
+        if (status === "win") {
+          triggerConfetti();
+          showToast("KEMENANGAN DIREKOD! +1 Point ditambah kepada 4K!", "success");
+        } else {
+          showToast("Rekod War (LOSE) disimpan.", "info");
+        }
+      } catch (err) {
+        showToast("Gagal menyimpan War Log.", "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i><span>Simpan Rekod War</span>`;
+      }
+    });
+
+    function renderWarSection() {
+      if (!state.currentUser) return;
+      const wins = state.warLogs.filter(w => w.status === "win").length;
+      const loses = state.warLogs.filter(w => w.status === "lose").length;
+      const totalPoints = state.warLogs.reduce((acc, w) => acc + (Number(w.points) || (w.status === "win" ? 1 : 0)), 0);
+      const total = wins + loses;
+      const winRate = total > 0 ? Math.round((wins / total) * 100) : 0;
+
+      animateCounter(document.getElementById("war-total-points"), totalPoints, 500);
+      document.getElementById("war-win-count").textContent = String(wins);
+      document.getElementById("war-lose-count").textContent = String(loses);
+      document.getElementById("war-winrate-label").textContent = `${winRate}%`;
+      document.getElementById("war-winrate-bar").style.width = `${winRate}%`;
+
+      const listEl = document.getElementById("war-list");
+      if (state.warLogs.length === 0) {
+        listEl.innerHTML = `
+          <div class="glass-card rounded-3xl p-6 text-center text-zinc-500 text-xs">
+            <i class="fa-solid fa-crosshairs text-2xl mb-2 opacity-50"></i>
+            <p>Belum ada rekod War Log. Tekan "Rekod War Baharu" untuk mula!</p>
+          </div>`;
+        return;
+      }
+
+      const isBoss = state.currentUser.role === "hightable";
+      listEl.innerHTML = state.warLogs.map((war, idx) => {
+        const isWin = war.status === "win";
+        const cachedImg = war.hasImage ? getImageFromLocalStorage(war.id) : null;
+        const canDel = isBoss || war.uploadedById === state.currentUser.id;
+
+        let imageBlock = "";
+        if (war.hasImage) {
+          if (cachedImg) {
+            imageBlock = `
+              <div class="relative rounded-2xl overflow-hidden border border-white/10 bg-black/50 group">
+                <img src="${cachedImg}" alt="${escapeHTML(war.title)}"
+                     data-open-lightbox="${escapeHTML(war.id)}"
+                     class="btn-open-lightbox w-full h-44 object-cover cursor-pointer transition duration-300 group-hover:scale-[1.02]" />
+                <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2 pointer-events-none">
+                  <span class="px-2.5 py-1 rounded-xl bg-black/75 backdrop-blur-md text-[10px] font-bold text-emerald-300 border border-emerald-400/30">
+                    <i class="fa-solid fa-hard-drive mr-1"></i>Tersimpan di Local Storage
+                  </span>
+                  <span class="px-2 py-1 rounded-xl bg-black/75 backdrop-blur-md text-[10px] font-semibold text-white">
+                    <i class="fa-solid fa-expand mr-1"></i>Besarkan
+                  </span>
+                </div>
+              </div>`;
+          } else {
+            imageBlock = `
+              <div class="rounded-2xl border border-dashed border-gold-400/35 bg-gradient-to-br from-zinc-900/95 to-black/90 p-4 text-center space-y-2.5">
+                <div class="w-11 h-11 rounded-2xl bg-gold-500/15 border border-gold-400/30 text-gold-400 mx-auto flex items-center justify-center text-lg">
+                  <i class="fa-solid fa-lock"></i>
+                </div>
+                <div>
+                  <p class="font-display font-bold text-xs text-white">Gambar War Terkunci (Perlu Muat Turun)</p>
+                  <p class="text-[10px] text-zinc-400 mt-0.5">Muat turun & simpan ke Local Storage peranti anda untuk melihat gambar ini.</p>
+                </div>
+                <button type="button" data-dl-war-id="${escapeHTML(war.id)}"
+                        class="btn-dl-war-img w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-gold-400 to-amber-500 text-zinc-950 font-display font-bold text-xs shadow-lg shadow-gold-500/20 active:scale-95 transition flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-cloud-arrow-down"></i>
+                  <span>Muat Turun & Simpan (Local Storage)</span>
+                </button>
+              </div>`;
+          }
+        }
+
+        return `
+          <div style="animation-delay: ${Math.min(idx * 35, 200)}ms;" class="stagger-item glass-card rounded-3xl p-4 space-y-3 border ${isWin ? "border-emerald-500/25" : "border-rose-500/20"}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider ${
+                    isWin
+                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/35"
+                      : "bg-rose-500/20 text-rose-300 border border-rose-500/35"
+                  }">
+                    ${isWin ? '<i class="fa-solid fa-crown mr-1"></i>WIN (+1 PT)' : '<i class="fa-solid fa-skull mr-1"></i>LOSE'}
+                  </span>
+                  <span class="text-[10px] text-zinc-400">${escapeHTML(formatDateMY(war.date))} • ${escapeHTML(war.time || "")}</span>
+                </div>
+                <h4 class="font-display font-extrabold text-base text-white mt-1.5 leading-snug">${escapeHTML(war.title)}</h4>
+                <p class="text-[11px] text-zinc-400 mt-0.5">
+                  <i class="fa-solid fa-user-pen mr-1 text-zinc-500"></i>Direkod oleh <span class="text-zinc-200 font-semibold">${escapeHTML(war.uploadedByName || "Ahli")}</span>
+                </p>
+              </div>
+              ${canDel ? `
+                <button type="button" data-del-war="${escapeHTML(war.id)}" class="btn-del-war w-8 h-8 rounded-xl bg-white/5 hover:bg-rose-500/20 text-zinc-400 hover:text-rose-400 flex items-center justify-center active:scale-90 transition shrink-0">
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>` : ""}
+            </div>
+            ${imageBlock}
+          </div>`;
+      }).join("");
+
+      // Bind Download & Save to Local Storage
+      listEl.querySelectorAll(".btn-dl-war-img").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const warId = btn.dataset.dlWarId;
+          const originalHTML = btn.innerHTML;
+          btn.disabled = true;
+          btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i><span>Memuat turun gambar...</span>`;
+          try {
+            const dataUrl = await fetchWarImageFromBackend(warId);
+            if (!dataUrl) {
+              showToast("Gambar tidak ditemui dalam pangkalan data.", "error");
+              btn.disabled = false;
+              btn.innerHTML = originalHTML;
+              return;
+            }
+            saveImageToLocalStorage(warId, dataUrl);
+            showToast("Gambar dimuat turun & disimpan dalam Local Storage!", "success");
+            renderWarSection();
+          } catch (err) {
+            showToast("Gagal memuat turun gambar War.", "error");
+            btn.disabled = false;
+            btn.innerHTML = originalHTML;
+          }
+        });
+      });
+
+      // Bind Lightbox open
+      listEl.querySelectorAll(".btn-open-lightbox").forEach(imgEl => {
+        imgEl.addEventListener("click", () => {
+          const warId = imgEl.dataset.openLightbox;
+          const war = state.warLogs.find(w => w.id === warId);
+          const dataUrl = getImageFromLocalStorage(warId);
+          if (war && dataUrl) {
+            openLightbox(dataUrl, war.title, `${formatDateMY(war.date)} • ${war.time} • ${war.status.toUpperCase()}`);
+          }
+        });
+      });
+
+      // Bind Delete War
+      listEl.querySelectorAll(".btn-del-war").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const ok = await showConfirmModal("Padam Rekod War?", "Rekod dan mata war ini akan dipadam.", "Padam");
+          if (!ok) return;
+          const warId = btn.dataset.delWar;
+          await deleteRecord("warLogs", warId);
+          await deleteRecord("warImages", warId);
+          showToast("Rekod War dipadam.", "info");
+        });
+      });
+    }
+
+    /* ============================================================
+       12. MODULE 4: ANALISIS KEHADIRAN (BULATAN ANIMASI + MATRIKS PENUH)
+    ============================================================ */
+    function evaluateAttendanceStatus(staffId, dateStr) {
+      const dutyMatches = state.dutyLogs.filter(d => d.staffId === staffId && d.date === dateStr);
+      if (dutyMatches.length > 0) {
+        return { status: "hadir", dutyLogs: dutyMatches, cutiLog: null };
+      }
+      const cutiMatch = state.cutiLogs.find(
+        c => c.staffId === staffId && c.startDate <= dateStr && dateStr <= c.returnDate
+      );
+      if (cutiMatch) {
+        return { status: "cuti", dutyLogs: [], cutiLog: cutiMatch };
+      }
+      return { status: "ponteng", dutyLogs: [], cutiLog: null };
+    }
+
+    function getDailyBreakdown(dateStr) {
+      const groups = { hadir: [], cuti: [], ponteng: [] };
+      state.staff.forEach(person => {
+        const res = evaluateAttendanceStatus(person.id, dateStr);
+        groups[res.status].push({ person, ...res });
+      });
+      return groups;
+    }
+
+    function setCircleRingProgress(circleId, percent, forceReset = false) {
+      const circle = document.getElementById(circleId);
+      if (!circle) return;
+      const offset = RING_CIRCUMFERENCE * (1 - Math.max(0, Math.min(100, percent)) / 100);
+      if (forceReset) {
+        circle.style.transition = "none";
+        circle.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
+        circle.getBoundingClientRect(); // force reflow
+        circle.style.transition = "";
+      }
+      requestAnimationFrame(() => {
+        circle.style.strokeDashoffset = String(offset);
+      });
+    }
+
+    function renderAnalisis(forceRingAnimation = false) {
+      const dateStr = state.analisisDate || getTodayMYT();
+      const totalStaff = state.staff.length;
+      const breakdown = getDailyBreakdown(dateStr);
+
+      const hadirCount = breakdown.hadir.length;
+      const cutiCount = breakdown.cuti.length;
+      const pontengCount = breakdown.ponteng.length;
+
+      const hadirPct = totalStaff > 0 ? Math.round((hadirCount / totalStaff) * 100) : 0;
+      const cutiPct = totalStaff > 0 ? Math.round((cutiCount / totalStaff) * 100) : 0;
+      const pontengPct = totalStaff > 0 ? Math.round((pontengCount / totalStaff) * 100) : 0;
+
+      animateCounter(document.getElementById("count-hadir"), hadirCount);
+      animateCounter(document.getElementById("count-cuti"), cutiCount);
+      animateCounter(document.getElementById("count-ponteng"), pontengCount);
+
+      document.getElementById("pct-hadir").textContent = `${hadirPct}%`;
+      document.getElementById("pct-cuti").textContent = `${cutiPct}%`;
+      document.getElementById("pct-ponteng").textContent = `${pontengPct}%`;
+
+      setCircleRingProgress("ring-hadir", hadirPct, forceRingAnimation);
+      setCircleRingProgress("ring-cuti", cutiPct, forceRingAnimation);
+      setCircleRingProgress("ring-ponteng", pontengPct, forceRingAnimation);
+
+      renderMatrixTable(dateStr);
+    }
+
+    function renderMatrixTable(anchorDateStr) {
+      const thead = document.getElementById("matrix-thead");
+      const tbody = document.getElementById("matrix-tbody");
+      const days = state.matrixDays;
+
+      // Generate date columns ending on anchorDateStr
+      const dateCols = [];
+      for (let i = days - 1; i >= 0; i--) {
+        dateCols.push(shiftDateStr(anchorDateStr, -i));
+      }
+
+      thead.innerHTML = `
+        <tr>
+          <th class="matrix-sticky-col px-3 py-2.5 font-display font-bold text-zinc-200 min-w-[120px] border-r border-white/10">Nama Ahli</th>
+          ${dateCols.map(d => `
+            <th class="px-2 py-2 text-center min-w-[44px] ${d === anchorDateStr ? "bg-crimson-500/15 text-crimson-300" : ""}">
+              <div class="font-bold">${formatShortDayMonth(d)}</div>
+              <div class="text-[9px] text-zinc-500 font-normal">${getDayInitialMY(d)}</div>
+            </th>
+          `).join("")}
+          <th class="px-2.5 py-2 text-center min-w-[66px] border-l border-white/10 text-zinc-300">H/C/P</th>
+        </tr>`;
+
+      if (state.staff.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="${days + 2}" class="py-6 text-center text-zinc-500 text-xs">Tiada ahli untuk dipaparkan.</td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = state.staff.map(person => {
+        let hSum = 0, cSum = 0, pSum = 0;
+        const cellsHtml = dateCols.map(d => {
+          const res = evaluateAttendanceStatus(person.id, d);
+          let code = "P", cls = "bg-rose-500/15 text-rose-400 border-rose-500/30";
+          if (res.status === "hadir") {
+            hSum++;
+            code = "H";
+            cls = "bg-emerald-500/20 text-emerald-400 border-emerald-500/40";
+          } else if (res.status === "cuti") {
+            cSum++;
+            code = "C";
+            cls = "bg-amber-500/20 text-amber-400 border-amber-500/40";
+          } else {
+            pSum++;
+          }
+          return `
+            <td class="px-1.5 py-2 text-center ${d === anchorDateStr ? "bg-crimson-500/5" : ""}">
+              <button type="button" data-matrix-staff="${escapeHTML(person.id)}" data-matrix-date="${escapeHTML(d)}"
+                      class="matrix-cell-btn w-7 h-7 rounded-lg border text-[11px] font-display font-extrabold inline-flex items-center justify-center active:scale-90 transition ${cls}">
+                ${code}
+              </button>
+            </td>`;
+        }).join("");
+
+        return `
+          <tr class="hover:bg-white/[0.02]">
+            <td class="matrix-sticky-col px-3 py-2.5 border-r border-white/10">
+              <div class="font-display font-bold text-white text-xs truncate max-w-[115px]">${escapeHTML(person.name)}</div>
+              <div class="text-[9px] uppercase font-bold ${person.role === "hightable" ? "text-gold-400" : "text-zinc-500"}">
+                ${person.role === "hightable" ? "High Table" : "Ahli"}
+              </div>
+            </td>
+            ${cellsHtml}
+            <td class="px-2 py-2 text-center border-l border-white/10 font-mono text-[10px] whitespace-nowrap">
+              <span class="text-emerald-400 font-bold">${hSum}</span>/<span class="text-amber-400 font-bold">${cSum}</span>/<span class="text-rose-400 font-bold">${pSum}</span>
+            </td>
+          </tr>`;
+      }).join("");
+
+      // Clicking any matrix cell opens detailed sheet for that member on that date
+      tbody.querySelectorAll(".matrix-cell-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const staffId = btn.dataset.matrixStaff;
+          const date = btn.dataset.matrixDate;
+          const person = state.staff.find(s => s.id === staffId);
+          if (!person) return;
+          const res = evaluateAttendanceStatus(staffId, date);
+          openMatrixCellDetailSheet(person, date, res);
+        });
+      });
+    }
+
+    function openMatrixCellDetailSheet(person, dateStr, res) {
+      let bodyHtml = "";
+      if (res.status === "hadir") {
+        bodyHtml = `
+          <div class="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-bold flex items-center gap-2">
+            <i class="fa-solid fa-circle-check text-base"></i> Status: HADIR (Log Duty Direkodkan)
+          </div>
+          ${res.dutyLogs.map(d => `
+            <div class="p-3.5 rounded-2xl bg-black/40 border border-white/10 space-y-1.5 text-xs">
+              <div class="flex justify-between"><span class="text-zinc-400">Masa Masuk</span><span class="font-bold text-emerald-400">${escapeHTML(d.timeIn)}</span></div>
+              <div class="flex justify-between"><span class="text-zinc-400">Masa Keluar</span><span class="font-bold text-rose-400">${escapeHTML(d.timeOut || "Sedang Bertugas")}</span></div>
+              ${d.note ? `<div class="pt-1.5 border-t border-white/5 text-zinc-300">${escapeHTML(d.note)}</div>` : ""}
+            </div>
+          `).join("")}`;
+      } else if (res.status === "cuti") {
+        const c = res.cutiLog;
+        bodyHtml = `
+          <div class="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-bold flex items-center gap-2">
+            <i class="fa-solid fa-plane-departure text-base"></i> Status: CUTI (Log Cuti Aktif)
+          </div>
+          <div class="p-3.5 rounded-2xl bg-black/40 border border-white/10 space-y-1.5 text-xs">
+            <div class="flex justify-between"><span class="text-zinc-400">Tarikh Cuti</span><span class="font-bold text-amber-300">${escapeHTML(formatDateMY(c.startDate))}</span></div>
+            <div class="flex justify-between"><span class="text-zinc-400">Tarikh Masuk Negara</span><span class="font-bold text-sky-300">${escapeHTML(formatDateMY(c.returnDate))}</span></div>
+            ${c.reason ? `<div class="pt-1.5 border-t border-white/5 text-zinc-300">${escapeHTML(c.reason)}</div>` : ""}
+          </div>`;
+      } else {
+        bodyHtml = `
+          <div class="p-4 rounded-2xl bg-rose-500/15 border border-rose-500/35 text-rose-300 text-xs leading-relaxed">
+            <p class="font-bold mb-1"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i>Status: PONTENG</p>
+            <p class="text-rose-200/80">Tiada rekod Log Duty atau Log Cuti ditemui untuk ${escapeHTML(person.name)} pada ${escapeHTML(formatDateMY(dateStr))}.</p>
+          </div>`;
+      }
+      openSheet(person.name, `Perincian Kehadiran • ${formatDateMY(dateStr)}`, bodyHtml);
+    }
+
+    // Bind clicking the 3 animated circles -> Show member list in Bottom Sheet
+    document.querySelectorAll("[data-circle-type]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const type = btn.dataset.circleType;
+        const dateStr = state.analisisDate || getTodayMYT();
+        const breakdown = getDailyBreakdown(dateStr);
+        const list = breakdown[type] || [];
+
+        const metaMap = {
+          hadir: { title: "Senarai Ahli Hadir", badge: "bg-emerald-500/20 text-emerald-300 border-emerald-500/35", icon: "fa-shield-halved" },
+          cuti: { title: "Senarai Ahli Cuti", badge: "bg-amber-500/20 text-amber-300 border-amber-500/35", icon: "fa-plane-departure" },
+          ponteng: { title: "Senarai Ahli Ponteng", badge: "bg-rose-500/20 text-rose-300 border-rose-500/35", icon: "fa-user-xmark" }
+        };
+        const m = metaMap[type];
+
+        const html = list.length === 0
+          ? `<div class="py-8 text-center text-zinc-500 text-xs">Tiada ahli dalam kategori ini pada ${escapeHTML(formatDateMY(dateStr))}.</div>`
+          : list.map(item => {
+              let detail = "Tiada log direkodkan";
+              if (type === "hadir") {
+                const first = item.dutyLogs[0];
+                detail = `Duty: ${first.timeIn} — ${first.timeOut || "Aktif"}`;
+              } else if (type === "cuti") {
+                detail = `Cuti hingga ${formatDateMY(item.cutiLog.returnDate)}`;
+              }
+              return `
+                <div class="p-3 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl border ${m.badge} flex items-center justify-center font-display font-bold text-xs shrink-0">
+                      ${escapeHTML(getInitials(item.person.name))}
+                    </div>
+                    <div class="min-w-0">
+                      <p class="font-display font-bold text-sm text-white truncate">${escapeHTML(item.person.name)}</p>
+                      <p class="text-[11px] text-zinc-400 truncate">${escapeHTML(detail)}</p>
+                    </div>
+                  </div>
+                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-lg border ${m.badge} shrink-0">
+                    ${item.person.role === "hightable" ? "High Table" : "Ahli"}
+                  </span>
+                </div>`;
+            }).join("");
+
+        openSheet(`${m.title} (${list.length})`, `Tarikh: ${formatDateMY(dateStr)}`, html);
+      });
+    });
+
+    // Date navigation controls for Analisis
+    const analisisDateInput = document.getElementById("analisis-date");
+    analisisDateInput.addEventListener("change", () => {
+      if (analisisDateInput.value) {
+        state.analisisDate = analisisDateInput.value;
+        renderAnalisis(true);
+      }
+    });
+    document.getElementById("btn-prev-day").addEventListener("click", () => {
+      state.analisisDate = shiftDateStr(state.analisisDate, -1);
+      analisisDateInput.value = state.analisisDate;
+      renderAnalisis(true);
+    });
+    document.getElementById("btn-next-day").addEventListener("click", () => {
+      state.analisisDate = shiftDateStr(state.analisisDate, 1);
+      analisisDateInput.value = state.analisisDate;
+      renderAnalisis(true);
+    });
+
+    // Matrix range switcher (7H / 14H / 30H)
+    document.querySelectorAll(".matrix-range-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.matrixDays = parseInt(btn.dataset.matrixRange, 10);
+        document.querySelectorAll(".matrix-range-btn").forEach(b => {
+          const active = parseInt(b.dataset.matrixRange, 10) === state.matrixDays;
+          b.className = `matrix-range-btn px-2.5 py-1 rounded-lg transition ${active ? "bg-crimson-600 text-white" : "text-zinc-400"}`;
+        });
+        renderMatrixTable(state.analisisDate);
+      });
+    });
+
+    /* ============================================================
+       13. MODULE 5: URUS STAFF (KHAS BOSS / HIGH TABLE)
+    ============================================================ */
+    document.querySelectorAll(".role-choice-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const val = btn.dataset.roleChoice;
+        document.getElementById("staff-role-value").value = val;
+        document.querySelectorAll(".role-choice-btn").forEach(b => {
+          const isHTBtn = b.dataset.roleChoice === "hightable";
+          const active = b.dataset.roleChoice === val;
+          if (active && isHTBtn) {
+            b.className = "role-choice-btn py-3 px-3 rounded-2xl border-2 border-gold-400 bg-gold-500/20 text-white font-display font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition";
+          } else if (active && !isHTBtn) {
+            b.className = "role-choice-btn py-3 px-3 rounded-2xl border-2 border-crimson-500 bg-crimson-500/15 text-white font-display font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition";
+          } else {
+            b.className = "role-choice-btn py-3 px-3 rounded-2xl border-2 border-white/10 bg-black/30 text-zinc-400 font-display font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition";
+          }
+        });
+      });
+    });
+
+    document.getElementById("form-staff").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (state.currentUser?.role !== "hightable") {
+        showToast("Hanya High Table boleh menambah staff.", "error");
+        return;
+      }
+      const name = document.getElementById("staff-name").value.trim();
+      const role = document.getElementById("staff-role-value").value || "ahli";
+
+      if (!name) {
+        showToast("Sila masukkan nama ahli.", "error");
+        return;
+      }
+      const dup = state.staff.some(s => (s.name || "").trim().toLowerCase() === name.toLowerCase());
+      if (dup) {
+        showToast("Nama ahli ini sudah wujud dalam senarai.", "error");
+        return;
+      }
+
+      try {
+        await createRecord("staff", {
+          name,
+          role,
+          createdAt: Date.now()
+        }, true);
+        document.getElementById("staff-name").value = "";
+        showToast(`${name} (${role === "hightable" ? "High Table" : "Ahli"}) berjaya ditambah!`, "success");
+      } catch (err) {
+        showToast("Gagal menambah ahli.", "error");
+      }
+    });
+
+    function renderStaffSection() {
+      const htCount = state.staff.filter(s => s.role === "hightable").length;
+      const ahliCount = state.staff.length - htCount;
+
+      document.getElementById("stat-total-staff").textContent = String(state.staff.length);
+      document.getElementById("stat-total-ht").textContent = String(htCount);
+      document.getElementById("stat-total-ahli").textContent = String(ahliCount);
+
+      const listEl = document.getElementById("staff-list");
+      if (state.staff.length === 0) {
+        listEl.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-zinc-500 text-xs">Tiada staff berdaftar.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.staff.map((person, idx) => {
+        const isHT = person.role === "hightable";
+        const isSelf = state.currentUser?.id === person.id;
+        return `
+          <div style="animation-delay: ${Math.min(idx * 25, 180)}ms;" class="stagger-item glass-card rounded-2xl p-3 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center font-display font-extrabold text-xs shrink-0 ${
+                isHT ? "bg-gradient-to-br from-gold-400 to-amber-600 text-zinc-950" : "bg-white/10 text-zinc-200"
+              }">
+                ${escapeHTML(getInitials(person.name))}
+              </div>
+              <div class="min-w-0">
+                <p class="font-display font-bold text-sm text-white truncate">
+                  ${escapeHTML(person.name)}
+                  ${isSelf ? '<span class="text-[10px] text-emerald-400 font-semibold ml-1">(Anda)</span>' : ""}
+                </p>
+                <span class="text-[10px] font-bold uppercase tracking-wider ${isHT ? "text-gold-400" : "text-zinc-400"}">
+                  <i class="fa-solid ${isHT ? "fa-crown" : "fa-user"} mr-1 text-[9px]"></i>${isHT ? "High Table" : "Ahli"}
+                </span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-toggle-role="${escapeHTML(person.id)}" title="Tukar Role"
+                      class="btn-toggle-role px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-gold-500/20 border border-white/10 text-[10px] font-bold text-zinc-200 hover:text-gold-300 active:scale-90 transition">
+                <i class="fa-solid fa-repeat mr-1"></i>${isHT ? "Ahli" : "HT"}
+              </button>
+              <button type="button" data-del-staff="${escapeHTML(person.id)}" title="Padam Staff"
+                      class="btn-del-staff w-8 h-8 rounded-xl bg-white/5 hover:bg-rose-500/20 border border-white/10 text-zinc-400 hover:text-rose-400 flex items-center justify-center active:scale-90 transition">
+                <i class="fa-solid fa-trash-can text-xs"></i>
+              </button>
+            </div>
+          </div>`;
+      }).join("");
+
+      listEl.querySelectorAll(".btn-toggle-role").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const person = state.staff.find(s => s.id === btn.dataset.toggleRole);
+          if (!person) return;
+          if (person.role === "hightable" && htCount <= 1) {
+            showToast("Sekurang-kurangnya seorang High Table mesti dikekalkan.", "error");
+            return;
+          }
+          const newRole = person.role === "hightable" ? "ahli" : "hightable";
+          await updateRecord("staff", person.id, { role: newRole });
+          showToast(`Role ${person.name} ditukar kepada ${newRole === "hightable" ? "High Table" : "Ahli"}.`, "success");
+        });
+      });
+
+      listEl.querySelectorAll(".btn-del-staff").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const person = state.staff.find(s => s.id === btn.dataset.delStaff);
+          if (!person) return;
+          if (person.id === state.currentUser?.id) {
+            showToast("Anda tidak boleh memadam akaun sendiri semasa log masuk.", "error");
+            return;
+          }
+          const ok = await showConfirmModal("Padam Staff?", `Buang ${person.name} secara kekal daripada Firebase?`, "Padam");
+          if (!ok) return;
+          try {
+            await deleteRecord("staff", person.id);
+            showToast(`${person.name} telah dipadam.`, "info");
+          } catch (err) {
+            showToast("Gagal memadam staff.", "error");
+          }
+        });
+      });
+    }
+
+    /* ============================================================
+       14. BOOTSTRAP APPLICATION ON LOAD
+    ============================================================ */
+    initDefaultFormDates();
+    initFirebaseListeners();
+  </script>
+</body>
+</html>
